@@ -1,37 +1,37 @@
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 
 Scope {
     id: root
-    property var dockApps: []
+    property int refreshTick: 0
 
-    function rebuildDock() {
+    IpcHandler {
+        target: "dock"
+        function refresh(): void { root.refreshTick++ }
+    }
+
+    Connections {
+        target: Theme
+        function onPinnedIdsChanged() { root.refreshTick++ }
+    }
+
+    readonly property var dockApps: {
+        var _t = root.refreshTick
         var all = DesktopEntries.applications.values
         var result = []
         for (var i = 0; i < Theme.pinnedIds.length; i++) {
             var id = Theme.pinnedIds[i]
+            var idLow = (id || "").toLowerCase()
             for (var j = 0; j < all.length; j++) {
-                if (all[j].id === id) {
+                var aid = all[j].id || ""
+                if (aid === id || aid.toLowerCase() === idLow) {
                     result.push(all[j])
                     break
                 }
             }
         }
-        root.dockApps = result
-    }
-
-    Component.onCompleted: rebuildDock()
-
-    Connections {
-        target: Theme
-        function onPinnedIdsChanged() { root.rebuildDock() }
-    }
-
-    Connections {
-        target: DesktopEntries.applications
-        function onValuesChanged() { root.rebuildDock() }
+        return result
     }
 
     Variants {
@@ -43,7 +43,6 @@ Scope {
             screen: modelData
             visible: Theme.dockEnabled
             exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Top
 
             anchors {
                 bottom: true
@@ -51,7 +50,7 @@ Scope {
                 right: Theme.dockPosition === "right"
             }
             margins {
-                bottom: 18
+                bottom: 8
                 left: 8
                 right: 8
             }
@@ -69,7 +68,7 @@ Scope {
                     radius: Math.min(height / 2, Theme.shapeRadius)
                     color: Theme.panelBg
                     border.width: 1
-                    border.color: "#22ffffff"
+                    border.color: Theme.border
 
                     transform: Translate {
                         y: (Theme.dockAutoHide && !dockHover.hovered) ? 60 : 0
@@ -82,7 +81,7 @@ Scope {
                         anchors.centerIn: parent
                         visible: root.dockApps.length === 0
                         text: "Pin apps in Launcher"
-                        color: Theme.text
+                        color: Theme.textMuted
                         font.family: "JetBrainsMono Nerd Font"
                         font.pixelSize: 11
                     }
