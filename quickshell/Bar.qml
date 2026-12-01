@@ -96,7 +96,7 @@ Variants {
                         implicitWidth: aiIcon.implicitWidth
                         implicitHeight: aiIcon.implicitHeight
                         anchors.verticalCenter: parent.verticalCenter
-                        Text { id: aiIcon; text: "\uf0eb"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 15 }
+                        Text { id: aiIcon; text: "\uf0eb"; color: Theme.primary; font.family: Theme.monoFont; font.pixelSize: 15 }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: Quickshell.execDetached(["quickshell", "ipc", "-p", Quickshell.env("HOME") + "/nocturnal/quickshell/shell.qml", "call", "ai", "toggle"])
@@ -127,8 +127,10 @@ Variants {
 
                                 width: Math.max(20, wsInner.implicitWidth + 6)
                                 height: 24
-                                radius: 6
-                                color: isFocused ? Theme.accent : (wsApps.length > 0 ? "#24ffffff" : "#10ffffff")
+                                radius: Theme.isM3 ? height / 2 : 6
+                                color: isFocused
+                                    ? Theme.primary
+                                    : (wsApps.length > 0 ? (Theme.isM3 ? Theme.secondaryContainer : "#24ffffff") : (Theme.isM3 ? Theme.surfaceHigh : "#10ffffff"))
                                 Behavior on color { ColorAnimation { duration: 180 } }
                                 Behavior on width { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
@@ -139,8 +141,10 @@ Variants {
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: wsBtn.wsId
-                                        color: wsBtn.isFocused ? (Theme.lightMode ? "#ffffff" : "#12131a") : (wsBtn.wsApps.length > 0 ? Theme.text : Theme.textMuted)
-                                        font.family: "JetBrainsMono Nerd Font"
+                                        color: wsBtn.isFocused
+                                            ? Theme.onPrimary
+                                            : (wsBtn.wsApps.length > 0 ? (Theme.isM3 ? Theme.onSecondaryContainer : Theme.text) : Theme.textMuted)
+                                        font.family: Theme.uiFont
                                         font.pixelSize: 11
                                         font.bold: wsBtn.isFocused
                                     }
@@ -181,9 +185,9 @@ Variants {
                         anchors.verticalCenter: parent.verticalCenter
                         Text {
                             id: clockText
-                            text: Qt.formatDateTime(clock.date, Theme.use24h ? "HH:mm  ·  ddd d MMM" : "h:mm AP  ·  ddd d MMM")
+                            text: Theme.formatClock(clock.date, Theme.use24h, true) + "  ·  " + Qt.formatDateTime(clock.date, "ddd d MMM")
                             color: Theme.text
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Theme.uiFont
                             font.pixelSize: 13
                             font.bold: true
                         }
@@ -205,8 +209,8 @@ Variants {
                         required property string modelData
                         required property int index
                         visible: modelData !== "battery" || barWin.bat !== ""
-                        border.color: dragArea.holding ? Theme.accent : Theme.border
-                        border.width: dragArea.holding ? 2 : 1
+                        border.color: dragArea.holding ? Theme.primary : Theme.border
+                        border.width: dragArea.holding ? 2 : Theme.borderWidth
 
                         Item {
                             implicitWidth: pillLabel.implicitWidth
@@ -222,11 +226,11 @@ Variants {
                                 }
                                 color: {
                                     if (rPill.modelData === "wifi" && barWin.wifi === "Off") return Theme.textMuted
-                                    if (rPill.modelData === "battery" && barWin.charging) return Theme.accent
+                                    if (rPill.modelData === "battery" && barWin.charging) return Theme.primary
                                     if (rPill.modelData === "volume" && barWin.muted) return Theme.textMuted
                                     return Theme.text
                                 }
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: Theme.monoFont
                                 font.pixelSize: 13
                                 elide: Text.ElideRight
                                 width: rPill.modelData === "wifi" ? Math.min(implicitWidth, 120) : implicitWidth
@@ -277,9 +281,9 @@ Variants {
                 spacing: 8
 
                 Rectangle {
-                    width: 40; height: 40; radius: 10
-                    color: Theme.panelBg; border.width: 1; border.color: Theme.border
-                    Text { anchors.centerIn: parent; text: "\uf0eb"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16 }
+                    width: 40; height: 40; radius: Theme.isM3 ? 20 : 10
+                    color: Theme.isM3 && !Theme.liquidGlass ? Theme.surfaceMid : Theme.panelBg; border.width: Theme.borderWidth; border.color: Theme.border
+                    Text { anchors.centerIn: parent; text: "\uf0eb"; color: Theme.primary; font.family: Theme.monoFont; font.pixelSize: 16 }
                     MouseArea {
                         anchors.fill: parent
                         onClicked: Quickshell.execDetached(["quickshell", "ipc", "-p", Quickshell.env("HOME") + "/nocturnal/quickshell/shell.qml", "call", "ai", "toggle"])
@@ -289,8 +293,8 @@ Variants {
                 Rectangle {
                     width: 40
                     height: wsCol.implicitHeight + 16
-                    radius: 10
-                    color: Theme.panelBg; border.width: 1; border.color: Theme.border
+                    radius: Theme.isM3 ? 20 : 10
+                    color: Theme.isM3 && !Theme.liquidGlass ? Theme.surfaceMid : Theme.panelBg; border.width: Theme.borderWidth; border.color: Theme.border
 
                     Column {
                         id: wsCol
@@ -301,14 +305,14 @@ Variants {
                             Rectangle {
                                 required property int index
                                 readonly property bool isFocused: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.id === (index + 1)
-                                width: 26; height: 26; radius: 6
-                                color: isFocused ? Theme.accent : Theme.surface
+                                width: 26; height: 26; radius: Theme.isM3 ? 13 : 6
+                                color: isFocused ? Theme.primary : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
                                 Behavior on color { ColorAnimation { duration: 180 } }
                                 Text {
                                     anchors.centerIn: parent
                                     text: index + 1
-                                    color: isFocused ? (Theme.lightMode ? "#ffffff" : "#12131a") : Theme.text
-                                    font.family: "JetBrainsMono Nerd Font"
+                                    color: isFocused ? Theme.onPrimary : Theme.text
+                                    font.family: Theme.uiFont
                                     font.pixelSize: 12
                                     font.bold: isFocused
                                 }
@@ -324,13 +328,14 @@ Variants {
 
             Rectangle {
                 anchors.centerIn: parent
-                width: 40; height: 64; radius: 10
-                color: Theme.panelBg; border.width: 1; border.color: Theme.border
+                width: 40; height: Theme.use24h ? 64 : 78; radius: Theme.isM3 ? 20 : 10
+                color: Theme.isM3 && !Theme.liquidGlass ? Theme.surfaceMid : Theme.panelBg; border.width: Theme.borderWidth; border.color: Theme.border
 
                 Column {
                     anchors.centerIn: parent
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(clock.date, "HH"); color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 15; font.bold: true }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(clock.date, "mm"); color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 15; font.bold: true }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: Theme.formatHour(clock.date, Theme.use24h); color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 15; font.bold: true }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: Theme.formatMinute(clock.date); color: Theme.primary; font.family: Theme.uiFont; font.pixelSize: 15; font.bold: true }
+                    Text { visible: !Theme.use24h; anchors.horizontalCenter: parent.horizontalCenter; text: Theme.formatAmPm(clock.date); color: Theme.tertiary; font.family: Theme.uiFont; font.pixelSize: 10; font.bold: true }
                 }
                 MouseArea { anchors.fill: parent; onClicked: quickSettings.open = !quickSettings.open }
             }
@@ -340,17 +345,17 @@ Variants {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 40
                 height: vStatCol.implicitHeight + 16
-                radius: 10
-                color: Theme.panelBg; border.width: 1; border.color: Theme.border
+                radius: Theme.isM3 ? 20 : 10
+                color: Theme.isM3 && !Theme.liquidGlass ? Theme.surfaceMid : Theme.panelBg; border.width: Theme.borderWidth; border.color: Theme.border
 
                 Column {
                     id: vStatCol
                     anchors.centerIn: parent
                     spacing: 10
 
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "\uf1eb"; color: barWin.wifi === "Off" ? Theme.textMuted : Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14 }
-                    Text { visible: barWin.bat !== ""; anchors.horizontalCenter: parent.horizontalCenter; text: barWin.bat + "%"; color: barWin.charging ? Theme.accent : Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; font.bold: true }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: barWin.muted ? "\uf026" : "\uf028"; color: barWin.muted ? Theme.textMuted : Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14 }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "\uf1eb"; color: barWin.wifi === "Off" ? Theme.textMuted : Theme.text; font.family: Theme.monoFont; font.pixelSize: 14 }
+                    Text { visible: barWin.bat !== ""; anchors.horizontalCenter: parent.horizontalCenter; text: barWin.bat + "%"; color: barWin.charging ? Theme.primary : Theme.text; font.family: Theme.uiFont; font.pixelSize: 10; font.bold: true }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: barWin.muted ? "\uf026" : "\uf028"; color: barWin.muted ? Theme.textMuted : Theme.primary; font.family: Theme.monoFont; font.pixelSize: 14 }
                 }
 
                 MouseArea {

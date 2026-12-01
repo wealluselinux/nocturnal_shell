@@ -76,9 +76,9 @@ Scope {
         Rectangle {
             anchors.fill: parent
             anchors.bottomMargin: 16
-            radius: Theme.shapeRadius
+            radius: Theme.panelRadius
             color: Theme.panelBg
-            border.width: 1
+            border.width: Theme.borderWidth
             border.color: Theme.border
 
             opacity: root.open ? 1 : 0
@@ -94,19 +94,19 @@ Scope {
                 Rectangle {
                     width: parent.width
                     height: 40
-                    radius: 12
-                    color: Theme.surface
-                    border.width: 1
-                    border.color: searchInput.activeFocus ? Theme.accent : Theme.border
+                    radius: Theme.isM3 ? height / 2 : 12
+                    color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
+                    border.width: Theme.isM3 ? (searchInput.activeFocus ? 2 : 0) : 1
+                    border.color: searchInput.activeFocus ? Theme.primary : Theme.border
 
                     TextInput {
                         id: searchInput
                         anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
+                        anchors.leftMargin: 14
+                        anchors.rightMargin: 14
                         verticalAlignment: TextInput.AlignVCenter
                         color: Theme.text
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Theme.uiFont
                         font.pixelSize: 15
                         clip: true
 
@@ -152,8 +152,8 @@ Scope {
                             anchors.left: parent.left
                             anchors.leftMargin: 10
                             text: modelData.title || ""
-                            color: modelData.title === "PINNED" ? Theme.accent : Theme.textMuted
-                            font.family: "JetBrainsMono Nerd Font"
+                            color: modelData.title === "PINNED" ? Theme.primary : Theme.textMuted
+                            font.family: Theme.uiFont
                             font.pixelSize: 11
                             font.bold: true
                         }
@@ -162,8 +162,8 @@ Scope {
                         Rectangle {
                             visible: !modelData.isHeader
                             anchors.fill: parent
-                            radius: 10
-                            color: itemMouse.containsMouse || pinMouse.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.2) : "transparent"
+                            radius: Theme.isM3 ? height / 2 : 10
+                            color: itemMouse.containsMouse || pinMouse.containsMouse ? Theme.secondaryContainer : "transparent"
 
                             MouseArea {
                                 id: itemMouse
@@ -197,8 +197,8 @@ Scope {
                                     width: parent.width - 66
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: modelData.app ? modelData.app.name : ""
-                                    color: Theme.text
-                                    font.family: "JetBrainsMono Nerd Font"
+                                    color: (itemMouse.containsMouse || pinMouse.containsMouse) && Theme.isM3 ? Theme.onSecondaryContainer : Theme.text
+                                    font.family: Theme.uiFont
                                     font.pixelSize: 14
                                     elide: Text.ElideRight
                                 }
@@ -206,16 +206,16 @@ Scope {
                                 Rectangle {
                                     width: 28
                                     height: 28
-                                    radius: 8
+                                    radius: Theme.isM3 ? 14 : 8
                                     anchors.verticalCenter: parent.verticalCenter
-                                    color: pinMouse.containsMouse ? Theme.surface : "transparent"
+                                    color: pinMouse.containsMouse ? Theme.surfaceHigh : "transparent"
 
                                     Text {
                                         anchors.centerIn: parent
                                         text: "\uf08d"
-                                        font.family: "JetBrainsMono Nerd Font"
+                                        font.family: Theme.monoFont
                                         font.pixelSize: 13
-                                        color: modelData.pinned ? Theme.accent : Theme.textMuted
+                                        color: modelData.pinned ? Theme.primary : Theme.textMuted
                                     }
 
                                     MouseArea {

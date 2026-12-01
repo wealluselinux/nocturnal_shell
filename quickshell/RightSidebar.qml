@@ -57,9 +57,9 @@ Scope {
         Rectangle {
             id: card
             anchors.fill: parent
-            radius: Theme.shapeRadius
+            radius: Theme.panelRadius
             color: Theme.panelBg
-            border.width: 1
+            border.width: Theme.borderWidth
             border.color: Theme.border
 
             opacity: root.open ? 1 : 0
@@ -73,28 +73,28 @@ Scope {
 
                 // 1. User Profile Header
                 Rectangle {
-                    width: parent.width; height: 76; radius: 12
-                    color: Theme.surface; border.width: 1; border.color: Theme.border
+                    width: parent.width; height: 76; radius: Theme.cardRadius
+                    color: Theme.isM3 ? Theme.surfaceMid : Theme.surface; border.width: Theme.borderWidth; border.color: Theme.border
 
                     Row {
                         anchors.fill: parent; anchors.margins: 12; spacing: 12
 
                         Rectangle {
                             width: 50; height: 50; radius: 25
-                            color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22)
-                            border.width: 2; border.color: Theme.accent
+                            color: Theme.primaryContainer
+                            border.width: Theme.isM3 ? 0 : 2; border.color: Theme.primary
                             clip: true; anchors.verticalCenter: parent.verticalCenter
 
                             Image { id: avatarImg; anchors.fill: parent; source: "file://" + root.facePath; fillMode: Image.PreserveAspectCrop; visible: status === Image.Ready }
-                            Text { anchors.centerIn: parent; text: "\uf007"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20; visible: avatarImg.status !== Image.Ready }
+                            Text { anchors.centerIn: parent; text: "\uf007"; color: Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary; font.family: Theme.monoFont; font.pixelSize: 20; visible: avatarImg.status !== Image.Ready }
                         }
 
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 2
-                            Text { text: root.userHost; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.bold: true }
-                            Text { text: Theme.lightMode ? "Daylight Shell" : "Nocturnal Shell"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 }
-                            Text { visible: root.uptimeStr !== ""; text: "Up " + root.uptimeStr; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
+                            Text { text: root.userHost; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 14; font.bold: true }
+                            Text { text: Theme.lightMode ? "Daylight Shell" : "Nocturnal Shell"; color: Theme.primary; font.family: Theme.uiFont; font.pixelSize: 11 }
+                            Text { visible: root.uptimeStr !== ""; text: "Up " + root.uptimeStr; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 10 }
                         }
                     }
                 }
@@ -114,15 +114,15 @@ Scope {
 
                         Rectangle {
                             required property var modelData
-                            width: (parent.width - 18) / 4; height: 44; radius: 10
-                            color: pMouse.containsMouse ? (modelData.danger ? "#33f38ba8" : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22)) : Theme.surface
-                            border.width: pMouse.containsMouse ? 1 : 0
-                            border.color: modelData.danger ? "#f38ba8" : Theme.accent
+                            width: (parent.width - 18) / 4; height: 44; radius: Theme.isM3 ? 16 : 10
+                            color: pMouse.containsMouse ? (modelData.danger ? Theme.errorContainer : Theme.secondaryContainer) : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
+                            border.width: Theme.isM3 ? 0 : (pMouse.containsMouse ? 1 : 0)
+                            border.color: modelData.danger ? Theme.errorColor : Theme.primary
 
                             Column {
                                 anchors.centerIn: parent; spacing: 2
-                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; color: modelData.danger ? "#f38ba8" : Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14 }
-                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
+                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; color: modelData.danger ? Theme.errorColor : (pMouse.containsMouse && Theme.isM3 ? Theme.onSecondaryContainer : Theme.primary); font.family: Theme.monoFont; font.pixelSize: 14 }
+                                Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label; color: pMouse.containsMouse && Theme.isM3 ? (modelData.danger ? Theme.onErrorContainer : Theme.onSecondaryContainer) : Theme.text; font.family: Theme.uiFont; font.pixelSize: 10 }
                             }
                             MouseArea { id: pMouse; anchors.fill: parent; hoverEnabled: true; onClicked: Quickshell.execDetached(modelData.cmd) }
                         }
@@ -132,18 +132,18 @@ Scope {
                 // 2. Notifications Header + List
                 Row {
                     width: parent.width
-                    Text { text: "NOTIFICATIONS"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; font.bold: true; width: parent.width - 70; anchors.verticalCenter: parent.verticalCenter }
+                    Text { text: Theme.isM3 ? "Notifications" : "NOTIFICATIONS"; color: Theme.primary; font.family: Theme.uiFont; font.pixelSize: 11; font.bold: true; width: parent.width - 70; anchors.verticalCenter: parent.verticalCenter }
                     Text {
                         text: "Clear All"
                         color: clearMouse.containsMouse ? Theme.text : Theme.textMuted
-                        font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter
+                        font.family: Theme.uiFont; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter
                         MouseArea { id: clearMouse; anchors.fill: parent; hoverEnabled: true; onClicked: NotifStore.clearAll() }
                     }
                 }
 
                 Item {
                     width: parent.width; height: 215
-                    Text { anchors.centerIn: parent; visible: notifList.count === 0; text: "No notifications"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+                    Text { anchors.centerIn: parent; visible: notifList.count === 0; text: "No notifications"; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 12 }
 
                     ListView {
                         id: notifList
@@ -152,18 +152,18 @@ Scope {
 
                         delegate: Rectangle {
                             required property var modelData
-                            width: ListView.view.width; height: nCol.implicitHeight + 16; radius: 10; color: Theme.surface
+                            width: ListView.view.width; height: nCol.implicitHeight + 16; radius: Theme.itemRadius; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
 
                             Column {
                                 id: nCol
                                 anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8; spacing: 2
                                 Row {
                                     width: parent.width
-                                    Text { text: modelData.appName || "App"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; font.bold: true; width: parent.width - 16; elide: Text.ElideRight }
-                                    Text { text: "✕"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; MouseArea { anchors.fill: parent; onClicked: modelData.dismiss() } }
+                                    Text { text: modelData.appName || "App"; color: Theme.primary; font.family: Theme.uiFont; font.pixelSize: 10; font.bold: true; width: parent.width - 16; elide: Text.ElideRight }
+                                    Text { text: "✕"; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11; MouseArea { anchors.fill: parent; onClicked: modelData.dismiss() } }
                                 }
-                                Text { width: parent.width; text: modelData.summary; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; font.bold: true; wrapMode: Text.WordWrap }
-                                Text { visible: text !== ""; width: parent.width; text: modelData.body; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                                Text { width: parent.width; text: modelData.summary; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 12; font.bold: true; wrapMode: Text.WordWrap }
+                                Text { visible: text !== ""; width: parent.width; text: modelData.body; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11; wrapMode: Text.WordWrap }
                             }
                         }
                     }
@@ -171,22 +171,22 @@ Scope {
 
                 // 3. Bottom Clock + Calendar
                 Rectangle {
-                    width: parent.width; height: 225; radius: 12
-                    color: Theme.surface; border.width: 1; border.color: Theme.border
+                    width: parent.width; height: 225; radius: Theme.cardRadius
+                    color: Theme.isM3 ? Theme.surfaceMid : Theme.surface; border.width: Theme.borderWidth; border.color: Theme.border
 
                     Column {
                         anchors.fill: parent; anchors.margins: 12; spacing: 6
                         Row {
                             width: parent.width
-                            Text { text: Qt.formatDateTime(clock.date, Theme.use24h ? "HH:mm" : "h:mm AP"); color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; font.bold: true; width: parent.width - 120 }
-                            Text { text: Qt.formatDateTime(clock.date, "ddd, MMM d"); color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; horizontalAlignment: Text.AlignRight; width: 120; anchors.verticalCenter: parent.verticalCenter }
+                            Text { text: Theme.formatClock(clock.date, Theme.use24h, true); color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 18; font.bold: true; width: parent.width - 120 }
+                            Text { text: Qt.formatDateTime(clock.date, "ddd, MMM d"); color: Theme.primary; font.family: Theme.uiFont; font.pixelSize: 12; horizontalAlignment: Text.AlignRight; width: 120; anchors.verticalCenter: parent.verticalCenter }
                         }
 
                         Grid {
                             width: parent.width; columns: 7; rowSpacing: 2
                             Repeater {
                                 model: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
-                                Text { required property string modelData; width: 42; horizontalAlignment: Text.AlignHCenter; text: modelData; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; font.bold: true }
+                                Text { required property string modelData; width: 42; horizontalAlignment: Text.AlignHCenter; text: modelData; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 10; font.bold: true }
                             }
                         }
 
@@ -196,9 +196,9 @@ Scope {
                                 model: root.calendarDays
                                 Rectangle {
                                     required property var modelData
-                                    width: 42; height: 22; radius: 6
-                                    color: modelData.isToday ? Theme.accent : "transparent"
-                                    Text { anchors.centerIn: parent; text: modelData.d; color: modelData.isToday ? (Theme.lightMode ? "#ffffff" : "#12131a") : Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; font.bold: modelData.isToday }
+                                    width: 42; height: 22; radius: Theme.isM3 ? height / 2 : 6
+                                    color: modelData.isToday ? Theme.primary : "transparent"
+                                    Text { anchors.centerIn: parent; text: modelData.d; color: modelData.isToday ? Theme.onPrimary : Theme.text; font.family: Theme.uiFont; font.pixelSize: 11; font.bold: modelData.isToday }
                                 }
                             }
                         }

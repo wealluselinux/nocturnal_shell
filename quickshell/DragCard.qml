@@ -9,10 +9,10 @@ Rectangle {
     property Item area: parent
     default property alias content: inner.data
 
-    radius: 16
-    color: Theme.panelBg
-    border.width: dragArea.drag.active ? 2 : 1
-    border.color: dragArea.drag.active ? Theme.accent : "#22ffffff"
+    radius: Theme.isM3 ? 24 : 16
+    color: Theme.isM3 && !Theme.liquidGlass ? Theme.surfaceMid : Theme.panelBg
+    border.width: dragArea.drag.active ? 2 : Theme.borderWidth
+    border.color: dragArea.drag.active ? Theme.primary : Theme.border
 
     function applySaved() {
         if (area.width <= 0 || area.height <= 0) return

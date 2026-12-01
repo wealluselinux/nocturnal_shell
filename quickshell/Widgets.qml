@@ -131,23 +131,28 @@ Scope {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
 
                         Row {
-                            width: parent.width; spacing: 10
-                            Text { text: Qt.formatDateTime(clock.date, Theme.use24h ? "HH:mm" : "h:mm"); color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 28; font.bold: true; anchors.verticalCenter: parent.verticalCenter }
+                            width: parent.width; spacing: 8
+                            Row {
+                                spacing: 3
+                                anchors.verticalCenter: parent.verticalCenter
+                                Text { text: Theme.formatClock(clock.date, Theme.use24h, false); color: Theme.text; font.family: Theme.uiFont; font.pixelSize: Theme.use24h ? 28 : 25; font.bold: true; anchors.baseline: ampmWidget.baseline }
+                                Text { id: ampmWidget; visible: !Theme.use24h; text: Theme.formatAmPm(clock.date); color: Theme.tertiary; font.family: Theme.uiFont; font.pixelSize: 10; font.bold: true }
+                            }
                             Column {
                                 anchors.verticalCenter: parent.verticalCenter
-                                Text { text: root.weatherTemp; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true }
-                                Text { text: root.weatherCond; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; elide: Text.ElideRight; width: 78 }
+                                Text { text: root.weatherTemp; color: Theme.primary; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true }
+                                Text { text: root.weatherCond; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 10; elide: Text.ElideRight; width: 70 }
                             }
                         }
 
-                        Text { text: Qt.formatDateTime(clock.date, "dddd, MMM d"); color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+                        Text { text: Qt.formatDateTime(clock.date, "dddd, MMM d"); color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 12 }
                         Rectangle { width: parent.width; height: 1; color: Theme.border }
 
                         Grid {
                             width: parent.width; columns: 7; rowSpacing: 4
                             Repeater {
                                 model: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
-                                Text { required property string modelData; width: 26; horizontalAlignment: Text.AlignHCenter; text: modelData; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; font.bold: true }
+                                Text { required property string modelData; width: 26; horizontalAlignment: Text.AlignHCenter; text: modelData; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 10; font.bold: true }
                             }
                         }
 
@@ -157,9 +162,9 @@ Scope {
                                 model: root.calendarDays
                                 Rectangle {
                                     required property var modelData
-                                    width: 26; height: 24; radius: 6
-                                    color: modelData.isToday ? Theme.accent : "transparent"
-                                    Text { anchors.centerIn: parent; text: modelData.d; color: modelData.isToday ? (Theme.lightMode ? "#ffffff" : "#12131a") : Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; font.bold: modelData.isToday }
+                                    width: 26; height: 24; radius: Theme.isM3 ? height / 2 : 6
+                                    color: modelData.isToday ? Theme.primary : "transparent"
+                                    Text { anchors.centerIn: parent; text: modelData.d; color: modelData.isToday ? Theme.onPrimary : Theme.text; font.family: Theme.uiFont; font.pixelSize: 11; font.bold: modelData.isToday }
                                 }
                             }
                         }
@@ -179,7 +184,7 @@ Scope {
                             Item {
                                 required property int index
                                 anchors.fill: parent; rotation: index * 30
-                                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.topMargin: 5; width: index % 3 === 0 ? 2 : 1; height: index % 3 === 0 ? 8 : 5; color: index % 3 === 0 ? Theme.accent : Theme.text }
+                                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.top: parent.top; anchors.topMargin: 5; width: index % 3 === 0 ? 2 : 1; height: index % 3 === 0 ? 8 : 5; color: index % 3 === 0 ? Theme.primary : Theme.text }
                             }
                         }
 
@@ -193,9 +198,9 @@ Scope {
                         }
                         Item {
                             anchors.fill: parent; rotation: clock.date.getSeconds() * 6
-                            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.verticalCenter; width: 1.5; height: 48; color: Theme.accent }
+                            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.verticalCenter; width: 1.5; height: 48; color: Theme.primary }
                         }
-                        Rectangle { anchors.centerIn: parent; width: 7; height: 7; radius: 4; color: Theme.accent }
+                        Rectangle { anchors.centerIn: parent; width: 7; height: 7; radius: 4; color: Theme.primary }
                     }
                 }
 
@@ -207,31 +212,31 @@ Scope {
                         anchors.fill: parent; anchors.margins: 12; spacing: 8
 
                         Rectangle {
-                            width: 76; height: 76; radius: 10; color: Theme.surface; clip: true
+                            width: 76; height: 76; radius: Theme.isM3 ? 16 : 10; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface; clip: true
                             anchors.horizontalCenter: parent.horizontalCenter
                             Image { anchors.fill: parent; source: root.player && root.player.trackArtUrl ? root.player.trackArtUrl : ""; fillMode: Image.PreserveAspectCrop; visible: source !== "" }
-                            Text { anchors.centerIn: parent; text: "\uf001"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 22; visible: !root.player || !root.player.trackArtUrl }
+                            Text { anchors.centerIn: parent; text: "\uf001"; color: Theme.text; font.family: Theme.monoFont; font.pixelSize: 22; visible: !root.player || !root.player.trackArtUrl }
                         }
 
-                        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.player && root.player.trackTitle ? root.player.trackTitle : "Nothing playing"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight }
-                        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.player && root.player.trackArtist ? root.player.trackArtist : ""; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; elide: Text.ElideRight }
+                        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.player && root.player.trackTitle ? root.player.trackTitle : "Nothing playing"; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 12; font.bold: true; elide: Text.ElideRight }
+                        Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.player && root.player.trackArtist ? root.player.trackArtist : ""; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 10; elide: Text.ElideRight }
 
                         Row {
                             anchors.horizontalCenter: parent.horizontalCenter; spacing: 14
 
                             Text {
-                                text: "\uf048"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter
+                                text: "\uf048"; color: Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter
                                 MouseArea { anchors.fill: parent; onClicked: if (root.player && root.player.canGoPrevious) root.player.previous() }
                             }
 
                             Rectangle {
-                                width: 30; height: 30; radius: 8; color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.25)
-                                Text { anchors.centerIn: parent; text: root.player && root.player.isPlaying ? "\uf04c" : "\uf04b"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13 }
+                                width: 30; height: 30; radius: Theme.isM3 ? 12 : 8; color: Theme.primaryContainer
+                                Text { anchors.centerIn: parent; text: root.player && root.player.isPlaying ? "\uf04c" : "\uf04b"; color: Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary; font.family: Theme.monoFont; font.pixelSize: 13 }
                                 MouseArea { anchors.fill: parent; onClicked: if (root.player && root.player.canTogglePlaying) root.player.togglePlaying() }
                             }
 
                             Text {
-                                text: "\uf051"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter
+                                text: "\uf051"; color: Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter
                                 MouseArea { anchors.fill: parent; onClicked: if (root.player && root.player.canGoNext) root.player.next() }
                             }
                         }
@@ -252,12 +257,12 @@ Scope {
                                 id: soundIcon
                                 anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
                                 text: root.muted ? "\uf026" : "\uf028"
-                                color: root.muted ? Theme.text : Theme.accent
-                                font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20
+                                color: root.muted ? Theme.text : Theme.primary
+                                font.family: Theme.monoFont; font.pixelSize: 20
                                 MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: if (root.audioReady) root.sink.audio.muted = !root.sink.audio.muted }
                             }
-                            Text { anchors.left: soundIcon.right; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: "Sound"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true }
-                            Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: Math.round(root.vol * 100) + "%"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true }
+                            Text { anchors.left: soundIcon.right; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: "Sound"; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true }
+                            Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: Math.round(root.vol * 100) + "%"; color: Theme.primary; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true }
                         }
 
                         Item {
@@ -266,11 +271,11 @@ Scope {
 
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width; height: 8; radius: 4; color: Theme.surface
-                                Rectangle { width: parent.width * Math.max(0, Math.min(Theme.volumeLimit / 100.0, root.vol)); height: parent.height; radius: 4; color: root.muted ? Theme.text : Theme.accent }
+                                width: parent.width; height: 8; radius: 4; color: Theme.isM3 ? Theme.surfaceHighest : Theme.surface
+                                Rectangle { width: parent.width * Math.max(0, Math.min(Theme.volumeLimit / 100.0, root.vol)); height: parent.height; radius: 4; color: root.muted ? Theme.textMuted : Theme.primary }
                             }
                             Rectangle {
-                                width: 16; height: 16; radius: 8; color: Theme.text
+                                width: 16; height: 16; radius: 8; color: Theme.isM3 ? Theme.primary : Theme.text
                                 anchors.verticalCenter: parent.verticalCenter
                                 x: Math.max(0, Math.min(slider.width - 16, Math.max(0, Math.min(Theme.volumeLimit / 100.0, root.vol)) * slider.width - 8))
                             }
@@ -284,12 +289,12 @@ Scope {
                         }
 
                         Rectangle {
-                            width: parent.width; height: 28; radius: 8; color: Theme.surface
+                            width: parent.width; height: 28; radius: Theme.isM3 ? height / 2 : 8; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
                             Text {
                                 anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
                                 verticalAlignment: Text.AlignVCenter
                                 text: root.audioReady ? ((root.sink.nickname || root.sink.description || root.sink.name) + (root.outputs.length > 1 ? "  \uf0ec" : "")) : "No output"
-                                color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; elide: Text.ElideRight
+                                color: Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 11; elide: Text.ElideRight
                             }
                             MouseArea { anchors.fill: parent; onClicked: root.nextOutput() }
                         }
@@ -306,8 +311,8 @@ Scope {
 
                         Rectangle {
                             anchors.fill: parent
-                            radius: 12
-                            color: Theme.surface
+                            radius: Theme.isM3 ? 16 : 12
+                            color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
                             clip: true
 
                             readonly property string resolvedPhoto: {
@@ -327,10 +332,10 @@ Scope {
                                 anchors.bottom: parent.bottom
                                 anchors.right: parent.right
                                 anchors.margins: 6
-                                width: 28; height: 28; radius: 8
-                                color: Theme.panelBg
-                                border.width: 1; border.color: Theme.border
-                                Text { anchors.centerIn: parent; text: "\uf03e"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+                                width: 28; height: 28; radius: Theme.isM3 ? 10 : 8
+                                color: Theme.isM3 ? Theme.secondaryContainer : Theme.panelBg
+                                border.width: Theme.borderWidth; border.color: Theme.border
+                                Text { anchors.centerIn: parent; text: "\uf03e"; color: Theme.isM3 ? Theme.onSecondaryContainer : Theme.primary; font.family: Theme.monoFont; font.pixelSize: 12 }
                                 MouseArea {
                                     anchors.fill: parent
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -360,9 +365,9 @@ Scope {
 
                         Row {
                             width: parent.width
-                            Text { text: "\uf10d  Daily Quote"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; font.bold: true; width: parent.width - 22; anchors.verticalCenter: parent.verticalCenter }
+                            Text { text: "\uf10d  Daily Quote"; color: Theme.primary; font.family: Theme.monoFont; font.pixelSize: 11; font.bold: true; width: parent.width - 22; anchors.verticalCenter: parent.verticalCenter }
                             Text {
-                                text: "\uf021"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter
+                                text: "\uf021"; color: Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter
                                 MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.quoteIdx = (root.quoteIdx + 1) % root.quotes.length }
                             }
                         }
@@ -372,7 +377,7 @@ Scope {
                             height: 58
                             text: "\"" + root.quotes[root.quoteIdx].q + "\""
                             color: Theme.text
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Theme.uiFont
                             font.pixelSize: 11
                             wrapMode: Text.WordWrap
                             elide: Text.ElideRight
@@ -382,7 +387,7 @@ Scope {
                             width: parent.width
                             text: "— " + root.quotes[root.quoteIdx].a
                             color: Theme.textMuted
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Theme.uiFont
                             font.pixelSize: 10
                             horizontalAlignment: Text.AlignRight
                             elide: Text.ElideRight

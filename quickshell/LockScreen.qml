@@ -167,9 +167,9 @@ Scope {
 
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: Qt.formatDateTime(clock.date, Theme.use24h ? "HH:mm" : "h:mm AP")
+                                text: Theme.formatClock(clock.date, Theme.use24h, true)
                                 color: Theme.text
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: Theme.uiFont
                                 font.pixelSize: 36
                                 font.bold: true
                             }
@@ -177,8 +177,8 @@ Scope {
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: Qt.formatDateTime(clock.date, "dddd, MMM d")
-                                color: Theme.accent
-                                font.family: "JetBrainsMono Nerd Font"
+                                color: Theme.primary
+                                font.family: Theme.uiFont
                                 font.pixelSize: 13
                             }
                         }
@@ -186,14 +186,14 @@ Scope {
                         Rectangle {
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: 180; height: 34; radius: 17
-                            color: Theme.surface
-                            border.width: 1; border.color: Theme.border
+                            color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
+                            border.width: Theme.borderWidth; border.color: Theme.border
 
                             Text {
                                 anchors.centerIn: parent
                                 text: "\uf007  " + root.selectedUser + (root.users.length > 1 ? "  ▾" : "")
                                 color: Theme.text
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: Theme.monoFont
                                 font.pixelSize: 13
                             }
 
@@ -210,11 +210,11 @@ Scope {
                         }
 
                         Rectangle {
-                            width: 280; height: 42; radius: 12
+                            width: 280; height: 42; radius: Theme.isM3 ? height / 2 : 12
                             anchors.horizontalCenter: parent.horizontalCenter
-                            color: Theme.surface
-                            border.width: 1
-                            border.color: root.errorMsg !== "" ? "#f38ba8" : Theme.accent
+                            color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
+                            border.width: Theme.isM3 ? (root.errorMsg !== "" ? 2 : 0) : 1
+                            border.color: root.errorMsg !== "" ? Theme.errorColor : Theme.primary
 
                             TextInput {
                                 id: pwInput
@@ -224,7 +224,7 @@ Scope {
                                 verticalAlignment: TextInput.AlignVCenter
                                 horizontalAlignment: TextInput.AlignHCenter
                                 color: Theme.text
-                                font.family: "JetBrainsMono Nerd Font"
+                                font.family: Theme.uiFont
                                 font.pixelSize: 14
                                 echoMode: TextInput.Password
                                 focus: true
@@ -250,8 +250,8 @@ Scope {
                             visible: root.errorMsg !== ""
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: root.errorMsg
-                            color: "#f38ba8"
-                            font.family: "JetBrainsMono Nerd Font"
+                            color: Theme.errorColor
+                            font.family: Theme.uiFont
                             font.pixelSize: 12
                         }
                     }
