@@ -20,6 +20,7 @@ Scope {
             root.statusText = "Preparing update to v" + ver + "..."
             root.updating = true
             updateDelayTimer.restart()
+            safetyTimer.restart()
         }
         function reinstall(): void {
             root.updateAction = "reinstall"
@@ -27,6 +28,7 @@ Scope {
             root.statusText = "Preparing clean reinstall..."
             root.updating = true
             updateDelayTimer.restart()
+            safetyTimer.restart()
         }
         function rollback(): void {
             root.updateAction = "rollback"
@@ -34,6 +36,19 @@ Scope {
             root.statusText = "Preparing downgrade to previous version..."
             root.updating = true
             updateDelayTimer.restart()
+            safetyTimer.restart()
+        }
+    }
+
+    Timer {
+        id: safetyTimer
+        interval: 25000
+        repeat: false
+        onTriggered: {
+            if (root.updating) {
+                root.updating = false
+                Quickshell.execDetached(["notify-send", "Nocturnal Updater", "Update timed out or failed — overlay closed safely."])
+            }
         }
     }
 
@@ -78,31 +93,34 @@ Scope {
     readonly property string backupPrefix:
         "mkdir -p /tmp/nocturnal-userbak && " +
         "for f in settings.json pinned.json widgets.json; do [ -f \"$HOME/nocturnal/quickshell/$f\" ] && cp \"$HOME/nocturnal/quickshell/$f\" \"/tmp/nocturnal-userbak/$f\"; done && " +
-        "cd \"$HOME/nocturnal\" && "
+        "cd \"$HOME/nocturnal\" && (git rebase --abort 2>/dev/null || true) && "
 
     readonly property string restoreSuffix:
         " && for f in settings.json pinned.json widgets.json; do [ -f \"/tmp/nocturnal-userbak/$f\" ] && cp \"/tmp/nocturnal-userbak/$f\" \"$HOME/nocturnal/quickshell/$f\"; done && " +
         "rm -rf /tmp/nocturnal-userbak && " +
         "chmod +x bin/* && " +
         "cat VERSION > /tmp/nocturnal-updated && " +
-        "setsid -f sh -c 'sleep 0.5; pkill -x quickshell; sleep 0.4; exec quickshell -p \"$HOME/nocturnal/quickshell/shell.qml\" >/dev/null 2>&1' </dev/null >/dev/null 2>&1"
+        "setsid -f sh -c 'sleep 0.5; pkill -x quickshell 2>/dev/null; pkill -x .quickshell-wrapped 2>/dev/null; sleep 0.5; exec quickshell -p \"$HOME/nocturnal/quickshell/shell.qml\" >/dev/null 2>&1' </dev/null >/dev/null 2>&1"
 
     Process {
         id: updateProc
-        command: ["sh", "-c", root.backupPrefix + "(git -c core.fileMode=false stash -q 2>/dev/null || true) && git -c core.fileMode=false pull --rebase origin main" + root.restoreSuffix]
+        command: ["sh", "-c", root.backupPrefix + "git fetch origin main && git reset --hard origin/main" + root.restoreSuffix]
         stdout: StdioCollector { onStreamFinished: { root.statusText = "Restarting Nocturnal Shell..." } }
+        onExited: (code) => { if (code !== 0) root.updating = false }
     }
 
     Process {
         id: reinstallProc
         command: ["sh", "-c", root.backupPrefix + "git fetch origin main && git reset --hard origin/main" + root.restoreSuffix]
         stdout: StdioCollector { onStreamFinished: { root.statusText = "Restarting Nocturnal Shell..." } }
+        onExited: (code) => { if (code !== 0) root.updating = false }
     }
 
     Process {
         id: rollbackProc
         command: ["sh", "-c", root.backupPrefix + "git reset --hard HEAD~1" + root.restoreSuffix]
         stdout: StdioCollector { onStreamFinished: { root.statusText = "Restarting Nocturnal Shell..." } }
+        onExited: (code) => { if (code !== 0) root.updating = false }
     }
 
     Variants {
