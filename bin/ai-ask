@@ -2,14 +2,24 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
 cfg_dir = os.path.expanduser("~/.config/nocturnal")
 cfg_path = os.path.join(cfg_dir, "ai.json")
 os.makedirs(cfg_dir, exist_ok=True)
+
+AGY_CONTEXT = (
+    "You are Nocturnal AI, powered by Antigravity CLI, running inside Nocturnal Shell "
+    "on Linux (Hyprland + Quickshell). You can run shell commands, manage files, open apps, "
+    "and control Nocturnal Shell via `quickshell ipc -p ~/nocturnal/quickshell/shell.qml call <target> <fn>` "
+    "(e.g. `settings toggle`, `lockscreen lock`, or `~/nocturnal/bin/screenshot`). "
+    "Keep replies concise and suitable for a compact desktop sidebar."
+)
 
 SYSTEM_PROMPT = (
     "You are Nocturnal AI (and Capri when asked), a helpful desktop assistant running inside Nocturnal Shell on Gentoo Linux (Hyprland + Quickshell). "
@@ -32,10 +42,21 @@ def load_cfg():
     if os.path.exists(cfg_path):
         try:
             with open(cfg_path) as f:
-                return json.load(f)
+                data = json.load(f)
+                data.setdefault("provider", "antigravity")
+                return data
         except Exception:
             pass
-    return {"provider": "groq", "gemini_key": "", "openai_key": "", "groq_key": "", "ollama_model": "llama3.2"}
+    return {
+        "provider": "antigravity",
+        "agy_model": "",
+        "agy_effort": "medium",
+        "agy_conversation_id": "",
+        "gemini_key": "",
+        "openai_key": "",
+        "groq_key": "",
+        "ollama_model": "llama3.2",
+    }
 
 
 def save_cfg(cfg):
@@ -94,11 +115,130 @@ def groq_chat(key, model, msgs):
     return data["choices"][0]["message"]["content"].strip()
 
 
+def antigravity_chat(messages, cfg):
+    agy_bin = shutil.which("agy") or "/run/current-system/sw/bin/agy"
+    if not os.path.exists(agy_bin):
+        return "Antigravity CLI (`agy`) was not found on this system."
+
+    latest_user = ""
+    for m in reversed(messages):
+        if m.get("role") == "user":
+            latest_user = m.get("text", "").strip()
+            break
+    if not latest_user:
+        return "(Empty prompt)"
+
+    conv_id = cfg.get("agy_conversation_id", "").strip()
+    if conv_id and len(messages) > 1:
+        prompt = latest_user
+    else:
+        conv_id = ""
+        history_lines = []
+        for m in messages[:-1]:
+            role_label = "User" if m.get("role") == "user" else "Assistant"
+            history_lines.append(f"{role_label}: {m.get('text', '').strip()}")
+        history_block = ("\n\nRecent conversation:\n" + "\n".join(history_lines)) if history_lines else ""
+        prompt = f"{AGY_CONTEXT}{history_block}\n\nUser request: {latest_user}"
+
+    cmd = [
+        agy_bin,
+        "-p",
+        prompt,
+        "--mode",
+        "auto",
+        "--dangerously-skip-permissions",
+        "--disable-slash-commands",
+        "--effort",
+        cfg.get("agy_effort", "medium") or "medium",
+        "--output-format",
+        "json",
+    ]
+    model = cfg.get("agy_model", "").strip()
+    if model:
+        cmd.extend(["--model", model])
+    if conv_id:
+        cmd.extend(["--conversation", conv_id])
+
+    proc = subprocess.Popen(
+        cmd,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        cwd=os.path.expanduser("~"),
+    )
+
+    lines = []
+    deadline = time.monotonic() + 120
+    try:
+        while True:
+            if time.monotonic() > deadline:
+                proc.kill()
+                proc.wait()
+                return "Antigravity CLI timed out after 120s."
+            line = proc.stdout.readline()
+            if not line:
+                if proc.poll() is not None:
+                    break
+                time.sleep(0.05)
+                continue
+            lines.append(line)
+            if "Authentication required" in line or "Please sign in" in line:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                return (
+                    "Antigravity CLI needs a one-time Google sign-in.\n"
+                    "Open a terminal and run `agy`, finish signing in, then ask again!"
+                )
+        proc.wait(timeout=5)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+
+    raw = "".join(lines).strip()
+    if not raw:
+        return "(No response from Antigravity CLI)"
+
+    # Parse JSON output if available; fall back to plain text.
+    for candidate in (raw, raw[raw.find("{"):] if "{" in raw else ""):
+        if not candidate:
+            continue
+        try:
+            data = json.loads(candidate)
+            if isinstance(data, dict):
+                new_cid = (
+                    data.get("conversation_id")
+                    or data.get("conversationId")
+                    or data.get("session_id")
+                    or data.get("sessionId")
+                    or ""
+                )
+                if new_cid:
+                    cfg["agy_conversation_id"] = str(new_cid)
+                    save_cfg(cfg)
+                for key in ("result", "response", "text", "content", "message"):
+                    val = data.get(key)
+                    if isinstance(val, str) and val.strip():
+                        return val.strip()
+        except Exception:
+            pass
+
+    return raw
+
+
 if len(sys.argv) >= 2 and sys.argv[1] == "--set-key":
     cfg = load_cfg()
     prov = sys.argv[2]
     key = sys.argv[3] if len(sys.argv) > 3 else ""
-    if prov == "gemini":
+    if prov == "antigravity":
+        if key.lower() in ("low", "medium", "high", "xhigh", "max"):
+            cfg["agy_effort"] = key.lower()
+        else:
+            cfg["agy_model"] = key
+    elif prov == "gemini":
         cfg["gemini_key"] = key
     elif prov == "openai":
         cfg["openai_key"] = key
@@ -110,6 +250,13 @@ if len(sys.argv) >= 2 and sys.argv[1] == "--set-key":
     print("Saved")
     sys.exit(0)
 
+if len(sys.argv) >= 2 and sys.argv[1] == "--new-chat":
+    cfg = load_cfg()
+    cfg["agy_conversation_id"] = ""
+    save_cfg(cfg)
+    print("Cleared")
+    sys.exit(0)
+
 if len(sys.argv) >= 2 and sys.argv[1] == "--set-provider":
     cfg = load_cfg()
     cfg["provider"] = sys.argv[2]
@@ -118,17 +265,20 @@ if len(sys.argv) >= 2 and sys.argv[1] == "--set-provider":
     sys.exit(0)
 
 if len(sys.argv) >= 2 and sys.argv[1] == "--get-provider":
-    print(load_cfg().get("provider", "groq"))
+    print(load_cfg().get("provider", "antigravity"))
     sys.exit(0)
 
 payload = json.loads(sys.stdin.read())
 messages = payload.get("messages", [])
 cfg = load_cfg()
-prov = cfg.get("provider", "groq")
+prov = cfg.get("provider", "antigravity")
 
 try:
     reply = ""
-    if prov == "groq":
+    if prov == "antigravity":
+        print(antigravity_chat(messages, cfg))
+        sys.exit(0)
+    elif prov == "groq":
         key = cfg.get("groq_key", "").strip()
         if not key:
             print("Set your Groq API key using the 🔑 button above.")

@@ -16,10 +16,10 @@ PanelWindow {
     Rectangle {
         id: card
         anchors.fill: parent
-        radius: Theme.shapeRadius
-        color: Theme.panelBg
-        border.width: 1
-        border.color: Theme.accent
+        radius: Theme.panelRadius
+        color: Theme.isM3 && !Theme.liquidGlass ? Theme.surfaceHigh : Theme.panelBg
+        border.width: Theme.isM3 ? 0 : 1
+        border.color: Theme.primary
 
         opacity: NotifStore.showToast ? 1 : 0
         transform: Translate { y: NotifStore.showToast ? 0 : -14 }
@@ -38,8 +38,8 @@ PanelWindow {
 
                 Text {
                     text: NotifStore.currentNotif ? (NotifStore.currentNotif.appName || "Notification") : ""
-                    color: Theme.accent
-                    font.family: "JetBrainsMono Nerd Font"
+                    color: Theme.primary
+                    font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.bold: true
                     width: parent.width - 20
@@ -49,7 +49,7 @@ PanelWindow {
                 Text {
                     text: "✕"
                     color: Theme.text
-                    font.family: "JetBrainsMono Nerd Font"
+                    font.family: Theme.uiFont
                     font.pixelSize: 12
                     MouseArea {
                         anchors.fill: parent
@@ -65,7 +65,7 @@ PanelWindow {
                 width: parent.width
                 text: NotifStore.currentNotif ? NotifStore.currentNotif.summary : ""
                 color: Theme.text
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.bold: true
                 wrapMode: Text.WordWrap
@@ -76,7 +76,7 @@ PanelWindow {
                 width: parent.width
                 text: NotifStore.currentNotif ? NotifStore.currentNotif.body : ""
                 color: Theme.textMuted
-                font.family: "JetBrainsMono Nerd Font"
+                font.family: Theme.uiFont
                 font.pixelSize: 12
                 wrapMode: Text.WordWrap
             }

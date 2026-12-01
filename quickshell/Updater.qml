@@ -152,8 +152,8 @@ Scope {
                         }
                     }
 
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.statusText; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; font.bold: true }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Preserving your settings & wallpaper..."; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.statusText; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 18; font.bold: true }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Preserving your settings & wallpaper..."; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 12 }
                 }
             }
         }
@@ -173,10 +173,10 @@ Scope {
 
         Rectangle {
             anchors.fill: parent
-            radius: Theme.shapeRadius
+            radius: Theme.panelRadius
             color: Theme.panelBg
-            border.width: 2
-            border.color: Theme.accent
+            border.width: Theme.isM3 ? 0 : 2
+            border.color: Theme.primary
 
             Row {
                 anchors.centerIn: parent
@@ -186,8 +186,8 @@ Scope {
 
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    Text { text: "Update Complete!"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.bold: true }
-                    Text { text: "Nocturnal Shell v" + root.newVersion + " is ready"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 }
+                    Text { text: "Update Complete!"; color: Theme.primary; font.family: Theme.uiFont; font.pixelSize: 14; font.bold: true }
+                    Text { text: "Nocturnal Shell v" + root.newVersion + " is ready"; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 11 }
                 }
             }
         }

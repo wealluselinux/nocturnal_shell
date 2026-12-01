@@ -128,16 +128,16 @@ Item {
                     spacing: 8
 
                     Rectangle {
-                        width: 24; height: 24; radius: 6; color: Theme.surface; clip: true
+                        width: 24; height: 24; radius: Theme.isM3 ? 12 : 6; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface; clip: true
                         anchors.verticalCenter: parent.verticalCenter
                         Image { anchors.fill: parent; source: root.player && root.player.trackArtUrl ? root.player.trackArtUrl : ""; fillMode: Image.PreserveAspectCrop; visible: source !== "" }
-                        Text { anchors.centerIn: parent; text: "\uf001"; color: root.player && root.player.isPlaying ? Theme.accent : Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; visible: !root.player || !root.player.trackArtUrl }
+                        Text { anchors.centerIn: parent; text: "\uf001"; color: root.player && root.player.isPlaying ? Theme.primary : Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 12; visible: !root.player || !root.player.trackArtUrl }
                     }
 
                     Text {
                         text: root.artist !== "" ? (root.title + " — " + root.artist) : root.title
                         color: Theme.text
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Theme.uiFont
                         font.pixelSize: 13
                         font.bold: root.player && root.player.isPlaying
                         elide: Text.ElideRight
@@ -150,15 +150,15 @@ Item {
             }
 
             Text {
-                text: "\uf048"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter
+                text: "\uf048"; color: Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter
                 MouseArea { anchors.fill: parent; onClicked: if (root.player && root.player.canGoPrevious) root.player.previous() }
             }
             Text {
-                text: root.player && root.player.isPlaying ? "\uf04c" : "\uf04b"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter
+                text: root.player && root.player.isPlaying ? "\uf04c" : "\uf04b"; color: Theme.primary; font.family: Theme.monoFont; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter
                 MouseArea { anchors.fill: parent; onClicked: if (root.player && root.player.canTogglePlaying) root.player.togglePlaying() }
             }
             Text {
-                text: "\uf051"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter
+                text: "\uf051"; color: Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter
                 MouseArea { anchors.fill: parent; onClicked: if (root.player && root.player.canGoNext) root.player.next() }
             }
         }
@@ -179,9 +179,9 @@ Item {
         Rectangle {
             id: card
             anchors.fill: parent
-            radius: Theme.shapeRadius
+            radius: Theme.panelRadius
             color: Theme.panelBg
-            border.width: 1
+            border.width: Theme.borderWidth
             border.color: Theme.border
 
             opacity: root.popupOpen ? 1 : 0
@@ -199,22 +199,22 @@ Item {
                     spacing: 14
 
                     Rectangle {
-                        width: 84; height: 84; radius: 12; color: Theme.surface; clip: true
-                        border.width: 1; border.color: Theme.border
+                        width: 84; height: 84; radius: Theme.isM3 ? 16 : 12; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface; clip: true
+                        border.width: Theme.borderWidth; border.color: Theme.border
                         Image { anchors.fill: parent; source: root.player && root.player.trackArtUrl ? root.player.trackArtUrl : ""; fillMode: Image.PreserveAspectCrop; visible: source !== "" }
-                        Text { anchors.centerIn: parent; text: "\uf001"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 28; visible: !root.player || !root.player.trackArtUrl }
+                        Text { anchors.centerIn: parent; text: "\uf001"; color: Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 28; visible: !root.player || !root.player.trackArtUrl }
                     }
 
                     Column {
                         width: parent.width - 98
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 5
-                        Text { width: parent.width; text: root.title; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight }
-                        Text { width: parent.width; text: root.artist !== "" ? root.artist : "No artist"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; elide: Text.ElideRight }
+                        Text { width: parent.width; text: root.title; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 16; font.bold: true; elide: Text.ElideRight }
+                        Text { width: parent.width; text: root.artist !== "" ? root.artist : "No artist"; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 13; elide: Text.ElideRight }
                         Text {
                             text: root.player && root.player.isPlaying ? "Playing" : "Paused"
-                            color: Theme.accent
-                            font.family: "JetBrainsMono Nerd Font"
+                            color: Theme.primary
+                            font.family: Theme.uiFont
                             font.pixelSize: 11
                             font.bold: true
                         }
@@ -226,16 +226,16 @@ Item {
                     width: parent.width
                     spacing: 4
                     Rectangle {
-                        width: parent.width; height: 6; radius: 3; color: Theme.surface
+                        width: parent.width; height: 6; radius: 3; color: Theme.isM3 ? Theme.surfaceHighest : Theme.surface
                         Rectangle {
                             width: root.trackLen > 0 ? parent.width * Math.max(0, Math.min(1, root.trackPos / root.trackLen)) : 0
-                            height: parent.height; radius: 3; color: Theme.accent
+                            height: parent.height; radius: 3; color: Theme.primary
                         }
                     }
                     Row {
                         width: parent.width
-                        Text { text: root.fmtTime(root.trackPos); color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; width: parent.width / 2 }
-                        Text { text: root.fmtTime(root.trackLen); color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; width: parent.width / 2; horizontalAlignment: Text.AlignRight }
+                        Text { text: root.fmtTime(root.trackPos); color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 10; width: parent.width / 2 }
+                        Text { text: root.fmtTime(root.trackLen); color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 10; width: parent.width / 2; horizontalAlignment: Text.AlignRight }
                     }
                 }
 
@@ -245,36 +245,36 @@ Item {
                     spacing: 10
 
                     Rectangle {
-                        width: 42; height: 42; radius: 12; color: Theme.surface; border.width: 1; border.color: Theme.border
-                        Text { anchors.centerIn: parent; text: "\uf048"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 15 }
+                        width: 42; height: 42; radius: Theme.isM3 ? 21 : 12; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface; border.width: Theme.borderWidth; border.color: Theme.border
+                        Text { anchors.centerIn: parent; text: "\uf048"; color: Theme.text; font.family: Theme.monoFont; font.pixelSize: 15 }
                         MouseArea { anchors.fill: parent; onClicked: if (root.player && root.player.canGoPrevious) root.player.previous() }
                     }
 
                     Rectangle {
-                        width: 48; height: 42; radius: 12; color: Theme.accent
-                        Text { anchors.centerIn: parent; text: root.player && root.player.isPlaying ? "\uf04c" : "\uf04b"; color: Theme.lightMode ? "#ffffff" : "#12131a"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16 }
+                        width: 48; height: 42; radius: Theme.fabRadius; color: Theme.primary
+                        Text { anchors.centerIn: parent; text: root.player && root.player.isPlaying ? "\uf04c" : "\uf04b"; color: Theme.onPrimary; font.family: Theme.monoFont; font.pixelSize: 16 }
                         MouseArea { anchors.fill: parent; onClicked: if (root.player && root.player.canTogglePlaying) root.player.togglePlaying() }
                     }
 
                     Rectangle {
-                        width: 42; height: 42; radius: 12; color: Theme.surface; border.width: 1; border.color: Theme.border
-                        Text { anchors.centerIn: parent; text: "\uf051"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 15 }
+                        width: 42; height: 42; radius: Theme.isM3 ? 21 : 12; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface; border.width: Theme.borderWidth; border.color: Theme.border
+                        Text { anchors.centerIn: parent; text: "\uf051"; color: Theme.text; font.family: Theme.monoFont; font.pixelSize: 15 }
                         MouseArea { anchors.fill: parent; onClicked: if (root.player && root.player.canGoNext) root.player.next() }
                     }
 
                     Rectangle {
                         width: parent.width - 162
                         height: 42
-                        radius: 12
-                        color: root.showLyrics ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : Theme.surface
-                        border.width: 1
-                        border.color: root.showLyrics ? Theme.accent : Theme.border
+                        radius: Theme.isM3 ? height / 2 : 12
+                        color: root.showLyrics ? Theme.primaryContainer : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
+                        border.width: Theme.borderWidth
+                        border.color: root.showLyrics ? Theme.primary : Theme.border
 
                         Text {
                             anchors.centerIn: parent
                             text: root.showLyrics ? "Hide Lyrics" : "Lyrics"
-                            color: root.showLyrics ? Theme.accent : Theme.text
-                            font.family: "JetBrainsMono Nerd Font"
+                            color: root.showLyrics ? (Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary) : Theme.text
+                            font.family: Theme.uiFont
                             font.pixelSize: 13
                             font.bold: root.showLyrics
                         }
@@ -299,8 +299,8 @@ Item {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
                         text: root.activeLineIdx >= 0 ? root.syncedLines[root.activeLineIdx].text : "♪"
-                        color: Theme.accent
-                        font.family: "JetBrainsMono Nerd Font"
+                        color: Theme.primary
+                        font.family: Theme.uiFont
                         font.pixelSize: 14
                         font.bold: true
                         wrapMode: Text.WordWrap
@@ -319,7 +319,7 @@ Item {
                         width: parent.width
                         text: root.plainText
                         color: Theme.textMuted
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Theme.uiFont
                         font.pixelSize: 12
                         wrapMode: Text.WordWrap
                         lineHeight: 1.35

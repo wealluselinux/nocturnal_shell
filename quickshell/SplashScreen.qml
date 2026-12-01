@@ -77,8 +77,8 @@ Scope {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: Theme.lightMode ? "DAYLIGHT" : "NOCTURNAL"
-                        color: Theme.accent
-                        font.family: "JetBrainsMono Nerd Font"
+                        color: Theme.primary
+                        font.family: Theme.uiFont
                         font.pixelSize: 22
                         font.bold: true
                         font.letterSpacing: 6

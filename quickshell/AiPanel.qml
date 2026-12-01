@@ -8,7 +8,7 @@ Scope {
     property bool open: false
     property bool showKeyBar: false
     property bool loading: false
-    property string provider: "gemini"
+    property string provider: "antigravity"
     property var messages: []
     property string helperPath: Quickshell.env("HOME") + "/nocturnal/bin/ai-ask"
 
@@ -48,7 +48,7 @@ Scope {
     }
 
     function cycleProvider() {
-        var order = ["groq", "gemini", "openai", "ollama"]
+        var order = ["antigravity", "groq", "gemini", "openai", "ollama"]
         var idx = (order.indexOf(root.provider) + 1) % order.length
         root.provider = order[idx]
         Quickshell.execDetached([root.helperPath, "--set-provider", root.provider])
@@ -91,10 +91,10 @@ Scope {
         Rectangle {
             id: card
             anchors.fill: parent
-            radius: Theme.shapeRadius
+            radius: Theme.panelRadius
             color: Theme.panelBg
-            border.width: 1
-            border.color: "#22ffffff"
+            border.width: Theme.borderWidth
+            border.color: Theme.border
 
             opacity: root.open ? 1 : 0
             transform: Translate { x: root.open ? 0 : -24 }
@@ -113,25 +113,25 @@ Scope {
                     Text {
                         text: "Nocturnal AI"
                         color: Theme.text
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Theme.uiFont
                         font.pixelSize: 15
                         font.bold: true
-                        width: parent.width - 170
+                        width: parent.width - 194
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
                     Rectangle {
-                        width: 72
+                        width: 96
                         height: 28
-                        radius: 8
-                        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22)
-                        border.width: 1
-                        border.color: Theme.accent
+                        radius: Theme.isM3 ? height / 2 : 8
+                        color: Theme.primaryContainer
+                        border.width: Theme.borderWidth
+                        border.color: Theme.primary
                         Text {
                             anchors.centerIn: parent
                             text: root.provider
-                            color: Theme.accent
-                            font.family: "JetBrainsMono Nerd Font"
+                            color: Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary
+                            font.family: Theme.uiFont
                             font.pixelSize: 11
                             font.bold: true
                         }
@@ -144,13 +144,13 @@ Scope {
                     Rectangle {
                         width: 30
                         height: 28
-                        radius: 8
-                        color: root.showKeyBar ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.25) : "#1affffff"
+                        radius: Theme.isM3 ? 14 : 8
+                        color: root.showKeyBar ? Theme.secondaryContainer : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
                         Text {
                             anchors.centerIn: parent
                             text: "\uf084"
-                            color: Theme.text
-                            font.family: "JetBrainsMono Nerd Font"
+                            color: root.showKeyBar && Theme.isM3 ? Theme.onSecondaryContainer : Theme.text
+                            font.family: Theme.monoFont
                             font.pixelSize: 12
                         }
                         MouseArea {
@@ -165,18 +165,21 @@ Scope {
                     Rectangle {
                         width: 44
                         height: 28
-                        radius: 8
-                        color: "#1affffff"
+                        radius: Theme.isM3 ? 14 : 8
+                        color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
                         Text {
                             anchors.centerIn: parent
                             text: "Clear"
                             color: Theme.textMuted
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Theme.uiFont
                             font.pixelSize: 10
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: root.messages = []
+                            onClicked: {
+                                root.messages = []
+                                Quickshell.execDetached([root.helperPath, "--new-chat"])
+                            }
                         }
                     }
                 }
@@ -190,27 +193,29 @@ Scope {
                     Rectangle {
                         width: parent.width - 62
                         height: 34
-                        radius: 8
-                        color: "#1affffff"
-                        border.width: 1
-                        border.color: Theme.accent
+                        radius: Theme.isM3 ? height / 2 : 8
+                        color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
+                        border.width: Theme.isM3 ? (keyInput.activeFocus ? 2 : 0) : 1
+                        border.color: Theme.primary
 
                         TextInput {
                             id: keyInput
                             anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
                             verticalAlignment: TextInput.AlignVCenter
                             color: Theme.text
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Theme.uiFont
                             font.pixelSize: 12
-                            echoMode: root.provider === "ollama" ? TextInput.Normal : TextInput.Password
+                            echoMode: (root.provider === "ollama" || root.provider === "antigravity") ? TextInput.Normal : TextInput.Password
 
                             Text {
                                 anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                text: root.provider === "ollama" ? "Ollama model (e.g. llama3.2)" : "Paste " + root.provider + " API key..."
-                                color: Theme.text
+                                verticalAlignment: TextInput.AlignVCenter
+                                text: root.provider === "antigravity"
+                                    ? "Model or effort (low/medium/high)..."
+                                    : (root.provider === "ollama" ? "Ollama model (e.g. llama3.2)" : "Paste " + root.provider + " API key...")
+                                color: Theme.textMuted
                                 font: keyInput.font
                                 visible: keyInput.text === ""
                             }
@@ -220,13 +225,13 @@ Scope {
                     Rectangle {
                         width: 56
                         height: 34
-                        radius: 8
-                        color: Theme.accent
+                        radius: Theme.isM3 ? height / 2 : 8
+                        color: Theme.primary
                         Text {
                             anchors.centerIn: parent
                             text: "Save"
-                            color: (Theme.lightMode ? "#ffffff" : "#12131a")
-                            font.family: "JetBrainsMono Nerd Font"
+                            color: Theme.onPrimary
+                            font.family: Theme.uiFont
                             font.pixelSize: 12
                             font.bold: true
                         }
@@ -250,10 +255,12 @@ Scope {
                     Text {
                         anchors.centerIn: parent
                         visible: root.messages.length === 0
-                        text: "Ask anything...\nClick 🔑 to set your API key\nor click '" + root.provider + "' to switch."
+                        text: root.provider === "antigravity"
+                            ? "Antigravity Agent ready.\nAsk me to run commands, edit files,\nor control your desktop.\nClick 'antigravity' to switch."
+                            : "Ask anything...\nClick 🔑 to set your API key\nor click '" + root.provider + "' to switch."
                         horizontalAlignment: Text.AlignHCenter
-                        color: Theme.text
-                        font.family: "JetBrainsMono Nerd Font"
+                        color: Theme.textMuted
+                        font.family: Theme.uiFont
                         font.pixelSize: 12
                         lineHeight: 1.4
                     }
@@ -269,12 +276,12 @@ Scope {
                             required property var modelData
                             width: ListView.view.width
                             height: msgText.implicitHeight + 18
-                            radius: 12
+                            radius: Theme.itemRadius
                             color: modelData.role === "user"
-                                ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22)
-                                : "#14ffffff"
-                            border.width: modelData.role === "user" ? 1 : 0
-                            border.color: Theme.accent
+                                ? Theme.primaryContainer
+                                : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
+                            border.width: Theme.isM3 ? 0 : (modelData.role === "user" ? 1 : 0)
+                            border.color: Theme.primary
 
                             Text {
                                 id: msgText
@@ -283,8 +290,8 @@ Scope {
                                 anchors.top: parent.top
                                 anchors.margins: 9
                                 text: modelData.text
-                                color: Theme.text
-                                font.family: "JetBrainsMono Nerd Font"
+                                color: modelData.role === "user" && Theme.isM3 ? Theme.onPrimaryContainer : Theme.text
+                                font.family: Theme.uiFont
                                 font.pixelSize: 12
                                 wrapMode: Text.WordWrap
                                 lineHeight: 1.35
@@ -301,19 +308,19 @@ Scope {
                     Rectangle {
                         width: parent.width - 58
                         height: 38
-                        radius: 10
-                        color: "#1affffff"
-                        border.width: 1
-                        border.color: promptInput.activeFocus ? Theme.accent : "#22ffffff"
+                        radius: Theme.isM3 ? height / 2 : 10
+                        color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
+                        border.width: Theme.isM3 ? (promptInput.activeFocus ? 2 : 0) : 1
+                        border.color: promptInput.activeFocus ? Theme.primary : Theme.border
 
                         TextInput {
                             id: promptInput
                             anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
                             verticalAlignment: TextInput.AlignVCenter
                             color: Theme.text
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Theme.uiFont
                             font.pixelSize: 13
                             clip: true
 
@@ -325,9 +332,9 @@ Scope {
 
                             Text {
                                 anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
+                                verticalAlignment: TextInput.AlignVCenter
                                 text: root.loading ? "Thinking..." : "Ask Nocturnal AI..."
-                                color: Theme.text
+                                color: Theme.textMuted
                                 font: promptInput.font
                                 visible: promptInput.text === ""
                             }
@@ -337,13 +344,13 @@ Scope {
                     Rectangle {
                         width: 50
                         height: 38
-                        radius: 10
-                        color: Theme.accent
+                        radius: Theme.fabRadius
+                        color: Theme.primary
                         Text {
                             anchors.centerIn: parent
                             text: root.loading ? "..." : "\uf1d8"
-                            color: (Theme.lightMode ? "#ffffff" : "#12131a")
-                            font.family: "JetBrainsMono Nerd Font"
+                            color: Theme.onPrimary
+                            font.family: Theme.monoFont
                             font.pixelSize: 14
                             font.bold: true
                         }

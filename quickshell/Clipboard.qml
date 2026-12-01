@@ -57,10 +57,10 @@ Scope {
         Rectangle {
             id: card
             anchors.fill: parent
-            radius: Theme.shapeRadius
+            radius: Theme.panelRadius
             color: Theme.panelBg
-            border.width: 1
-            border.color: "#22ffffff"
+            border.width: Theme.borderWidth
+            border.color: Theme.border
 
             opacity: root.open ? 1 : 0
             transform: Translate { y: root.open ? 0 : 18 }
@@ -78,19 +78,19 @@ Scope {
                     Rectangle {
                         width: parent.width - 62
                         height: 36
-                        radius: 10
-                        color: "#1affffff"
-                        border.width: 1
-                        border.color: search.activeFocus ? Theme.accent : "#22ffffff"
+                        radius: Theme.isM3 ? height / 2 : 10
+                        color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
+                        border.width: Theme.isM3 ? (search.activeFocus ? 2 : 0) : 1
+                        border.color: search.activeFocus ? Theme.primary : Theme.border
 
                         TextInput {
                             id: search
                             anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
                             verticalAlignment: TextInput.AlignVCenter
                             color: Theme.text
-                            font.family: "JetBrainsMono Nerd Font"
+                            font.family: Theme.uiFont
                             font.pixelSize: 13
                             Keys.onEscapePressed: root.open = false
 
@@ -98,7 +98,7 @@ Scope {
                                 anchors.fill: parent
                                 verticalAlignment: Text.AlignVCenter
                                 text: "Search clipboard..."
-                                color: Theme.text
+                                color: Theme.textMuted
                                 font: search.font
                                 visible: search.text === ""
                             }
@@ -108,13 +108,13 @@ Scope {
                     Rectangle {
                         width: 54
                         height: 36
-                        radius: 10
-                        color: clrMouse.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : "#1affffff"
+                        radius: Theme.isM3 ? height / 2 : 10
+                        color: clrMouse.containsMouse ? Theme.secondaryContainer : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
                         Text {
                             anchors.centerIn: parent
                             text: "Clear"
-                            color: Theme.text
-                            font.family: "JetBrainsMono Nerd Font"
+                            color: clrMouse.containsMouse && Theme.isM3 ? Theme.onSecondaryContainer : Theme.text
+                            font.family: Theme.uiFont
                             font.pixelSize: 11
                         }
                         MouseArea {
@@ -137,8 +137,8 @@ Scope {
                         anchors.centerIn: parent
                         visible: win.filtered.length === 0
                         text: "Clipboard is empty"
-                        color: Theme.text
-                        font.family: "JetBrainsMono Nerd Font"
+                        color: Theme.textMuted
+                        font.family: Theme.uiFont
                         font.pixelSize: 12
                     }
 
@@ -152,18 +152,18 @@ Scope {
                             required property string modelData
                             width: ListView.view.width
                             height: 40
-                            radius: 10
-                            color: cMouse.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : "#0dffffff"
+                            radius: Theme.itemRadius
+                            color: cMouse.containsMouse ? Theme.secondaryContainer : (Theme.isM3 ? Theme.surfaceMid : Theme.surface)
 
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.left: parent.left
                                 anchors.right: parent.right
-                                anchors.leftMargin: 10
-                                anchors.rightMargin: 10
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
                                 text: modelData
-                                color: Theme.text
-                                font.family: "JetBrainsMono Nerd Font"
+                                color: cMouse.containsMouse && Theme.isM3 ? Theme.onSecondaryContainer : Theme.text
+                                font.family: Theme.uiFont
                                 font.pixelSize: 12
                                 elide: Text.ElideRight
                             }

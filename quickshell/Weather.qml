@@ -7,7 +7,7 @@ Text {
 
     text: info
     color: Theme.text
-    font.family: "JetBrainsMono Nerd Font"
+    font.family: Theme.uiFont
     font.pixelSize: 15
     anchors.verticalCenter: parent.verticalCenter
 

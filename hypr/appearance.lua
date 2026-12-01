@@ -1,4 +1,4 @@
--- Nocturnal appearance: soft frosted blur, rounded corners, no animations yet
+-- Nocturnal appearance: performance-tuned for low-RAM / integrated GPU
 hl.config({
     general = {
         gaps_in = 4,
@@ -8,18 +8,20 @@ hl.config({
     decoration = {
         rounding = 14,
         blur = {
-            enabled = true,
+            enabled = false,
             size = 4,
             passes = 2,
             noise = 0.02,
             vibrancy = 0.1,
-            xray = true,
+            xray = false,
             new_optimizations = true,
         },
         shadow = { enabled = false },
     },
-    animations = { enabled = true },
-    misc = { disable_hyprland_logo = true },
+    animations = { enabled = false },
+    misc = {
+        disable_hyprland_logo = true,
+    },
 })
 
 -- Float and center file picker dialogs

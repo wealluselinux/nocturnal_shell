@@ -1,26 +1,313 @@
-#!/bin/sh
-command -v kitty >/dev/null 2>&1 || exit 0
-acc="${1:-#c9b8ff}"
-mode="${2:-dark}"
-mkdir -p "$HOME/.config/kitty"
-conf="$HOME/.config/kitty/kitty.conf"
-[ -f "$conf" ] && [ ! -f "$conf.nocturnal-bak" ] && cp "$conf" "$conf.nocturnal-bak"
-grep -qxF 'include nocturnal.conf' "$conf" 2>/dev/null \vert{}\vert{} printf '\ninclude nocturnal.conf\n' >> "$conf"
+#!/usr/bin/env python3
+"""Sync Kitty terminal colors and transparency with Nocturnal Shell."""
 
-if [ "$mode" = "light" ]; then
-    bg="#f3f1fa"; fg="#181924"; sfg="#ffffff"
-else
-    bg="#12131a"; fg="#e6e1ff"; sfg="#12131a"
-fi
+import colorsys
+import json
+import os
+import shutil
+import subprocess
+import sys
 
-cat > "$HOME/.config/kitty/nocturnal.conf" << KCONF
-background $bg
-foreground $fg
-background_opacity 0.78
-dynamic_background_opacity yes
-cursor $acc
-selection_background $acc
-selection_foreground $sfg
-active_border_color $acc
-KCONF
-pkill -USR1 kitty 2>/dev/null || true
+PRESET_DARK_BG = {
+    "Nocturnal": "#12131a",
+    "Midnight": "#0e1420",
+    "Forest": "#101714",
+    "Ember": "#1a1214",
+    "Crimson": "#191116",
+}
+
+
+def hex_to_rgb(hex_str: str) -> tuple[float, float, float]:
+    h = hex_str.strip().lstrip("#")
+    if len(h) == 8:  # #AARRGGBB from Qt color.toString()
+        h = h[2:]
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    if len(h) != 6:
+        return (0.788, 0.722, 1.0)  # fallback #c9b8ff
+    try:
+        return (int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0)
+    except ValueError:
+        return (0.788, 0.722, 1.0)
+
+
+def rgb_to_hex(r: float, g: float, b: float) -> str:
+    ri = max(0, min(255, round(r * 255)))
+    gi = max(0, min(255, round(g * 255)))
+    bi = max(0, min(255, round(b * 255)))
+    return f"#{ri:02x}{gi:02x}{bi:02x}"
+
+
+def hsl_to_hex(h: float, s: float, l: float) -> str:
+    # colorsys uses HLS order: (h, l, s)
+    r, g, b = colorsys.hls_to_rgb(h % 1.0, max(0.0, min(1.0, l)), max(0.0, min(1.0, s)))
+    return rgb_to_hex(r, g, b)
+
+
+def hex_to_hsl(hex_str: str) -> tuple[float, float, float]:
+    r, g, b = hex_to_rgb(hex_str)
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    return (h, s, l)
+
+
+def blend(hex_a: str, hex_b: str, weight_b: float) -> str:
+    ar, ag, ab = hex_to_rgb(hex_a)
+    br, bg, bb = hex_to_rgb(hex_b)
+    w = max(0.0, min(1.0, weight_b))
+    return rgb_to_hex(
+        ar * (1.0 - w) + br * w,
+        ag * (1.0 - w) + bg * w,
+        ab * (1.0 - w) + bb * w,
+    )
+
+
+def harmonize(base_hex: str, accent_hex: str, amount: float = 0.14) -> str:
+    """Subtly pull a semantic ANSI color toward the accent hue without losing its identity."""
+    return blend(base_hex, accent_hex, amount)
+
+
+def load_settings() -> dict:
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.join(os.path.dirname(script_dir), "quickshell", "settings.json"),
+        os.path.expanduser("~/nocturnal/quickshell/settings.json"),
+    ]
+    for path in candidates:
+        if os.path.isfile(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                pass
+    return {}
+
+
+def compute_opacity(liquid_glass: bool, panel_opacity: float) -> float:
+    if liquid_glass:
+        return 0.72
+    # Keep Kitty pleasantly transparent and readable across Nocturnal's 0.50..1.00 presets
+    clamped = max(0.40, min(1.00, panel_opacity))
+    return round(0.62 + 0.26 * clamped, 2)
+
+
+def build_palette(accent_raw: str, mode: str, preset: str, liquid_glass: bool, panel_opacity: float) -> dict[str, str]:
+    acc_h, acc_s, acc_l = hex_to_hsl(accent_raw)
+    light = mode == "light"
+
+    if light:
+        accent = hsl_to_hex(acc_h, max(0.55, min(0.88, acc_s)), max(0.34, min(0.48, acc_l)))
+        accent_bright = hsl_to_hex(acc_h, max(0.58, min(0.92, acc_s)), max(0.26, min(0.40, acc_l - 0.08)))
+        bg = hsl_to_hex(acc_h, min(0.28, max(0.12, acc_s * 0.35)), 0.96)
+        fg = "#181924"
+        sfg = "#ffffff"
+        surface = blend(bg, fg, 0.06)
+        surface_alt = blend(bg, fg, 0.11)
+        muted = blend(fg, bg, 0.45)
+        border_inactive = blend(bg, fg, 0.16)
+
+        c0 = blend(fg, bg, 0.18)
+        c8 = blend(fg, bg, 0.42)
+        c7 = blend(bg, fg, 0.14)
+        c15 = "#ffffff"
+
+        c1 = harmonize("#d23c62", accent, 0.08)
+        c9 = harmonize("#b8254c", accent, 0.08)
+        c2 = harmonize("#2a8a56", accent, 0.08)
+        c10 = harmonize("#1f7346", accent, 0.08)
+        c3 = harmonize("#b87314", accent, 0.08)
+        c11 = harmonize("#9c5e0b", accent, 0.08)
+        c4 = harmonize("#2d68d6", accent, 0.18)
+        c12 = harmonize("#1e52b8", accent, 0.18)
+        c5 = accent
+        c13 = accent_bright
+        c6 = harmonize("#158599", accent, 0.12)
+        c14 = harmonize("#0d6f82", accent, 0.12)
+    else:
+        accent = hsl_to_hex(acc_h, max(0.45, min(0.90, acc_s)), max(0.66, min(0.84, acc_l)))
+        accent_bright = hsl_to_hex(acc_h, max(0.52, min(0.95, acc_s + 0.08)), max(0.76, min(0.90, acc_l + 0.08)))
+
+        if preset in PRESET_DARK_BG:
+            bg = PRESET_DARK_BG[preset]
+        else:
+            # Subtle accent-tinted deep dark background for Wallpaper / custom themes
+            bg = hsl_to_hex(acc_h, min(0.28, max(0.14, acc_s * 0.38)), 0.09)
+
+        fg = hsl_to_hex(acc_h, min(0.35, max(0.14, acc_s * 0.40)), 0.94)
+        sfg = bg
+        surface = blend(bg, "#ffffff", 0.06)
+        surface_alt = blend(bg, accent, 0.12)
+        muted = blend(fg, bg, 0.38)
+        border_inactive = blend(bg, accent, 0.22)
+
+        c0 = blend(bg, fg, 0.10)
+        c8 = blend(bg, fg, 0.36)
+        c7 = blend(fg, bg, 0.12)
+        c15 = "#ffffff"
+
+        c1 = harmonize("#f38ba8", accent, 0.08)
+        c9 = harmonize("#ffa5be", accent, 0.08)
+        c2 = harmonize("#a6e3a1", accent, 0.08)
+        c10 = harmonize("#c0f2bc", accent, 0.08)
+        c3 = harmonize("#f9e2af", accent, 0.08)
+        c11 = harmonize("#fff0cc", accent, 0.08)
+        c4 = harmonize("#89b4fa", accent, 0.18)
+        c12 = harmonize("#a8c8ff", accent, 0.18)
+        c5 = accent
+        c13 = accent_bright
+        c6 = harmonize("#89dceb", accent, 0.12)
+        c14 = harmonize("#aaeaf5", accent, 0.12)
+
+    opacity = compute_opacity(liquid_glass, panel_opacity)
+
+    return {
+        "mode": mode,
+        "preset": preset,
+        "accent": accent,
+        "bg": bg,
+        "fg": fg,
+        "sfg": sfg,
+        "surface": surface,
+        "surface_alt": surface_alt,
+        "muted": muted,
+        "border_inactive": border_inactive,
+        "opacity": f"{opacity:.2f}",
+        "c0": c0,
+        "c1": c1,
+        "c2": c2,
+        "c3": c3,
+        "c4": c4,
+        "c5": c5,
+        "c6": c6,
+        "c7": c7,
+        "c8": c8,
+        "c9": c9,
+        "c10": c10,
+        "c11": c11,
+        "c12": c12,
+        "c13": c13,
+        "c14": c14,
+        "c15": c15,
+    }
+
+
+def ensure_include(conf_path: str) -> None:
+    if os.path.isfile(conf_path):
+        bak_path = conf_path + ".nocturnal-bak"
+        if not os.path.exists(bak_path):
+            shutil.copy2(conf_path, bak_path)
+        with open(conf_path, "r", encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        if any(line.strip() == "include nocturnal.conf" for line in lines):
+            return
+        prefix = "\n" if lines and lines[-1].strip() != "" else ""
+        with open(conf_path, "a", encoding="utf-8") as f:
+            f.write(f"{prefix}include nocturnal.conf\n")
+    else:
+        with open(conf_path, "w", encoding="utf-8") as f:
+            f.write("include nocturnal.conf\n")
+
+
+def main() -> int:
+    if shutil.which("kitty") is None:
+        return 0
+
+    settings = load_settings()
+
+    accent = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else str(settings.get("accent") or "#c9b8ff")
+    if len(sys.argv) > 2 and sys.argv[2] in ("dark", "light"):
+        mode = sys.argv[2]
+    else:
+        mode = "light" if settings.get("lightMode", False) else "dark"
+
+    preset = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else str(settings.get("themePreset") or "Nocturnal")
+
+    if len(sys.argv) > 4 and sys.argv[4] in ("true", "false"):
+        liquid_glass = sys.argv[4] == "true"
+    else:
+        liquid_glass = bool(settings.get("liquidGlass", False))
+
+    if len(sys.argv) > 5 and sys.argv[5]:
+        try:
+            panel_opacity = float(sys.argv[5])
+        except ValueError:
+            panel_opacity = float(settings.get("panelOpacity", 0.85))
+    else:
+        panel_opacity = float(settings.get("panelOpacity", 0.85))
+
+    p = build_palette(accent, mode, preset, liquid_glass, panel_opacity)
+
+    kitty_dir = os.path.expanduser("~/.config/kitty")
+    os.makedirs(kitty_dir, exist_ok=True)
+    ensure_include(os.path.join(kitty_dir, "kitty.conf"))
+
+    content = f"""# Auto-generated by Nocturnal Shell ({p['preset']} · {p['mode']} mode)
+# Updates automatically whenever you change theme, wallpaper, or mode in Nocturnal.
+
+# Core surfaces & transparency
+background                  {p['bg']}
+foreground                  {p['fg']}
+background_opacity          {p['opacity']}
+dynamic_background_opacity  yes
+
+# Cursor & selection
+cursor                      {p['accent']}
+cursor_text_color           {p['sfg']}
+selection_background        {p['accent']}
+selection_foreground        {p['sfg']}
+
+# URLs & borders
+url_color                   {p['accent']}
+active_border_color         {p['accent']}
+inactive_border_color       {p['border_inactive']}
+bell_border_color           {p['c3']}
+
+# Tab bar
+tab_bar_background          none
+tab_bar_margin_color        none
+active_tab_foreground       {p['sfg']}
+active_tab_background       {p['accent']}
+inactive_tab_foreground     {p['muted']}
+inactive_tab_background     {p['surface_alt']}
+
+# Marks
+mark1_foreground            {p['sfg']}
+mark1_background            {p['accent']}
+mark2_foreground            {p['sfg']}
+mark2_background            {p['c6']}
+mark3_foreground            {p['sfg']}
+mark3_background            {p['c2']}
+
+# Normal ANSI colors
+color0                      {p['c0']}
+color1                      {p['c1']}
+color2                      {p['c2']}
+color3                      {p['c3']}
+color4                      {p['c4']}
+color5                      {p['c5']}
+color6                      {p['c6']}
+color7                      {p['c7']}
+
+# Bright ANSI colors
+color8                      {p['c8']}
+color9                      {p['c9']}
+color10                     {p['c10']}
+color11                     {p['c11']}
+color12                     {p['c12']}
+color13                     {p['c13']}
+color14                     {p['c14']}
+color15                     {p['c15']}
+"""
+
+    nocturnal_conf = os.path.join(kitty_dir, "nocturnal.conf")
+    tmp_path = nocturnal_conf + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write(content)
+    os.replace(tmp_path, nocturnal_conf)
+
+    # Reload all running kitty windows live without matching this script name
+    subprocess.run(["pkill", "-USR1", "-x", "kitty"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

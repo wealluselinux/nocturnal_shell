@@ -78,10 +78,10 @@ Scope {
         Rectangle {
             id: card
             anchors.fill: parent
-            radius: Theme.shapeRadius
+            radius: Theme.panelRadius
             color: Theme.panelBg
-            border.width: 1
-            border.color: "#22ffffff"
+            border.width: Theme.borderWidth
+            border.color: Theme.border
 
             opacity: root.open ? 1 : 0
             transform: Translate { y: root.open ? 0 : 18 }
@@ -95,19 +95,19 @@ Scope {
                 Rectangle {
                     width: parent.width
                     height: 36
-                    radius: 10
-                    color: "#1affffff"
-                    border.width: 1
-                    border.color: search.activeFocus ? Theme.accent : "#22ffffff"
+                    radius: Theme.isM3 ? height / 2 : 10
+                    color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
+                    border.width: Theme.isM3 ? (search.activeFocus ? 2 : 0) : 1
+                    border.color: search.activeFocus ? Theme.primary : Theme.border
 
                     TextInput {
                         id: search
                         anchors.fill: parent
-                        anchors.leftMargin: 10
-                        anchors.rightMargin: 10
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
                         verticalAlignment: TextInput.AlignVCenter
                         color: Theme.text
-                        font.family: "JetBrainsMono Nerd Font"
+                        font.family: Theme.uiFont
                         font.pixelSize: 13
                         Keys.onEscapePressed: root.open = false
 
@@ -115,7 +115,7 @@ Scope {
                             anchors.fill: parent
                             verticalAlignment: Text.AlignVCenter
                             text: "Search emojis..."
-                            color: Theme.text
+                            color: Theme.textMuted
                             font: search.font
                             visible: search.text === ""
                         }
@@ -134,8 +134,8 @@ Scope {
                         required property var modelData
                         width: 40
                         height: 40
-                        radius: 10
-                        color: eMouse.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.25) : "transparent"
+                        radius: Theme.isM3 ? 14 : 10
+                        color: eMouse.containsMouse ? Theme.secondaryContainer : "transparent"
 
                         Text {
                             anchors.centerIn: parent
