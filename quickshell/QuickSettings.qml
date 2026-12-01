@@ -11,7 +11,6 @@ Item {
 
     property bool wifiOn: false
     property bool btOn: false
-    property bool gameMode: false
     property bool airplaneMode: false
     property bool keepAwake: false
 
@@ -132,9 +131,9 @@ Item {
         Rectangle {
             id: card
             anchors.fill: parent
-            radius: Theme.shapeRadius
+            radius: Theme.panelRadius
             color: Theme.panelBg
-            border.width: 1
+            border.width: Theme.borderWidth
             border.color: Theme.border
 
             opacity: root.open ? 1 : 0
@@ -162,15 +161,15 @@ Item {
                             required property var modelData
                             width: (parent.width - 16) / 3
                             height: 36
-                            radius: 18
-                            color: root.activeTab === modelData.id ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.25) : "transparent"
+                            radius: Theme.isM3 ? height / 2 : 18
+                            color: root.activeTab === modelData.id ? Theme.secondaryContainer : "transparent"
                             Behavior on color { ColorAnimation { duration: 160 } }
 
                             Row {
                                 anchors.centerIn: parent
                                 spacing: 8
-                                Text { text: modelData.icon; color: root.activeTab === modelData.id ? Theme.accent : Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
-                                Text { text: modelData.label; color: root.activeTab === modelData.id ? Theme.text : Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: root.activeTab === modelData.id; anchors.verticalCenter: parent.verticalCenter }
+                                Text { text: modelData.icon; color: root.activeTab === modelData.id ? (Theme.isM3 ? Theme.onSecondaryContainer : Theme.primary) : Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                                Text { text: modelData.label; color: root.activeTab === modelData.id ? (Theme.isM3 ? Theme.onSecondaryContainer : Theme.text) : Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: root.activeTab === modelData.id; anchors.verticalCenter: parent.verticalCenter }
                             }
 
                             MouseArea { anchors.fill: parent; onClicked: root.activeTab = modelData.id }
@@ -189,12 +188,13 @@ Item {
                     spacing: 10
 
                     Rectangle {
-                        width: 96; height: parent.height; radius: 14; color: Theme.surface
+                        width: 96; height: parent.height; radius: Theme.cardRadius; color: Theme.isM3 ? Theme.surfaceMid : Theme.surface
                         Column {
                             anchors.centerIn: parent; spacing: 2
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(clock.date, "HH"); color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 34; font.bold: true }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(clock.date, "mm"); color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 34; font.bold: true }
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(clock.date, "ddd").toUpperCase(); color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Theme.formatHour(clock.date, Theme.use24h); color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 34; font.bold: true }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Theme.formatMinute(clock.date); color: Theme.primary; font.family: Theme.uiFont; font.pixelSize: 34; font.bold: true }
+                            Text { visible: !Theme.use24h; anchors.horizontalCenter: parent.horizontalCenter; text: Theme.formatAmPm(clock.date); color: Theme.tertiary; font.family: Theme.uiFont; font.pixelSize: 11; font.bold: true }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDateTime(clock.date, "ddd").toUpperCase(); color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 12 }
                         }
                     }
 
@@ -207,32 +207,32 @@ Item {
                             width: parent.width; height: 76; spacing: 10
 
                             Rectangle {
-                                width: (parent.width - 10) * 0.45; height: parent.height; radius: 14; color: Theme.surface
+                                width: (parent.width - 10) * 0.45; height: parent.height; radius: Theme.cardRadius; color: Theme.isM3 ? Theme.surfaceMid : Theme.surface
                                 Row {
                                     anchors.centerIn: parent; spacing: 10
-                                    Text { text: "\uf0c2"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 22; anchors.verticalCenter: parent.verticalCenter }
+                                    Text { text: "\uf0c2"; color: Theme.primary; font.family: Theme.monoFont; font.pixelSize: 22; anchors.verticalCenter: parent.verticalCenter }
                                     Column {
                                         anchors.verticalCenter: parent.verticalCenter
-                                        Text { text: root.weatherTemp; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; font.bold: true }
-                                        Text { text: root.weatherCond; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; elide: Text.ElideRight; width: 95 }
+                                        Text { text: root.weatherTemp; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 18; font.bold: true }
+                                        Text { text: root.weatherCond; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11; elide: Text.ElideRight; width: 95 }
                                     }
                                 }
                             }
 
                             Rectangle {
-                                width: (parent.width - 10) * 0.55; height: parent.height; radius: 14; color: Theme.surface
+                                width: (parent.width - 10) * 0.55; height: parent.height; radius: Theme.cardRadius; color: Theme.isM3 ? Theme.surfaceMid : Theme.surface
                                 Column {
                                     anchors.centerIn: parent; width: parent.width - 20; spacing: 6
-                                    Text { text: root.greeting; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight; width: parent.width }
+                                    Text { text: root.greeting; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight; width: parent.width }
                                     Row {
                                         spacing: 6
                                         Rectangle {
-                                            width: 96; height: 22; radius: 11; color: Theme.surface
-                                            Text { anchors.centerIn: parent; text: "\uf109 " + root.osName; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
+                                            width: 96; height: 22; radius: 11; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
+                                            Text { anchors.centerIn: parent; text: "\uf109 " + root.osName; color: Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 10 }
                                         }
                                         Rectangle {
-                                            width: 82; height: 22; radius: 11; color: Theme.surface
-                                            Text { anchors.centerIn: parent; text: "\uf017 " + root.uptimeStr; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; elide: Text.ElideRight; width: 72; horizontalAlignment: Text.AlignHCenter }
+                                            width: 82; height: 22; radius: 11; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
+                                            Text { anchors.centerIn: parent; text: "\uf017 " + root.uptimeStr; color: Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 10; elide: Text.ElideRight; width: 72; horizontalAlignment: Text.AlignHCenter }
                                         }
                                     }
                                 }
@@ -240,23 +240,23 @@ Item {
                         }
 
                         Rectangle {
-                            width: parent.width; height: parent.height - 86; radius: 14; color: Theme.surface
+                            width: parent.width; height: parent.height - 86; radius: Theme.cardRadius; color: Theme.isM3 ? Theme.surfaceMid : Theme.surface
                             Column {
                                 anchors.fill: parent; anchors.margins: 12; spacing: 6
                                 Row {
                                     width: parent.width
-                                    Text { text: root.calData.title; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.bold: true; width: parent.width - 56; anchors.verticalCenter: parent.verticalCenter }
+                                    Text { text: root.calData.title; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 14; font.bold: true; width: parent.width - 56; anchors.verticalCenter: parent.verticalCenter }
                                     Row {
                                         spacing: 6
-                                        Rectangle { width: 24; height: 24; radius: 12; color: Theme.surface; Text { anchors.centerIn: parent; text: "<"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 } MouseArea { anchors.fill: parent; onClicked: root.calOffset-- } }
-                                        Rectangle { width: 24; height: 24; radius: 12; color: Theme.surface; Text { anchors.centerIn: parent; text: ">"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 } MouseArea { anchors.fill: parent; onClicked: root.calOffset++ } }
+                                        Rectangle { width: 24; height: 24; radius: 12; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface; Text { anchors.centerIn: parent; text: "<"; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 12 } MouseArea { anchors.fill: parent; onClicked: root.calOffset-- } }
+                                        Rectangle { width: 24; height: 24; radius: 12; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface; Text { anchors.centerIn: parent; text: ">"; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 12 } MouseArea { anchors.fill: parent; onClicked: root.calOffset++ } }
                                     }
                                 }
                                 Grid {
                                     width: parent.width; columns: 7
                                     Repeater {
                                         model: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
-                                        Text { required property string modelData; width: parent.width / 7; horizontalAlignment: Text.AlignHCenter; text: modelData; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 }
+                                        Text { required property string modelData; width: parent.width / 7; horizontalAlignment: Text.AlignHCenter; text: modelData; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11 }
                                     }
                                 }
                                 Grid {
@@ -265,9 +265,9 @@ Item {
                                         model: root.calData.cells
                                         Rectangle {
                                             required property var modelData
-                                            width: parent.width / 7; height: 26; radius: 8
-                                            color: modelData.today ? Theme.accent : "transparent"
-                                            Text { anchors.centerIn: parent; text: modelData.d; color: modelData.today ? (Theme.lightMode ? "#ffffff" : "#12131a") : (modelData.cur ? Theme.text : Theme.textMuted); font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; font.bold: modelData.today }
+                                            width: parent.width / 7; height: 26; radius: Theme.isM3 ? height / 2 : 8
+                                            color: modelData.today ? Theme.primary : "transparent"
+                                            Text { anchors.centerIn: parent; text: modelData.d; color: modelData.today ? Theme.onPrimary : (modelData.cur ? Theme.text : Theme.textMuted); font.family: Theme.uiFont; font.pixelSize: 12; font.bold: modelData.today }
                                         }
                                     }
                                 }
@@ -276,7 +276,7 @@ Item {
                     }
 
                     Rectangle {
-                        width: 96; height: parent.height; radius: 14; color: Theme.surface
+                        width: 96; height: parent.height; radius: Theme.cardRadius; color: Theme.isM3 ? Theme.surfaceMid : Theme.surface
                         Column {
                             anchors.centerIn: parent; spacing: 14
                             Repeater {
@@ -289,21 +289,28 @@ Item {
                                     required property var modelData
                                     width: 74; height: 74
                                     Canvas {
+                                        id: ringCanvas
                                         anchors.fill: parent
                                         property int pct: modelData.val
                                         onPctChanged: requestPaint()
+                                        Connections {
+                                            target: Theme
+                                            function onThemeStyleChanged() { ringCanvas.requestPaint() }
+                                            function onAccentChanged() { ringCanvas.requestPaint() }
+                                            function onLightModeChanged() { ringCanvas.requestPaint() }
+                                        }
                                         onPaint: {
                                             var ctx = getContext("2d"); ctx.reset()
                                             var cx = width / 2, cy = height / 2, r = 30
                                             ctx.lineWidth = 5; ctx.lineCap = "round"
-                                            ctx.strokeStyle = Theme.border; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke()
-                                            if (pct > 0) { ctx.strokeStyle = Theme.accent; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * Math.min(100, pct) / 100)); ctx.stroke() }
+                                            ctx.strokeStyle = Theme.isM3 ? Theme.surfaceHighest : Theme.border; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke()
+                                            if (pct > 0) { ctx.strokeStyle = Theme.primary; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * Math.min(100, pct) / 100)); ctx.stroke() }
                                         }
                                     }
                                     Column {
                                         anchors.centerIn: parent
-                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.val + "%"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; font.bold: true }
-                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
+                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.val + "%"; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 12; font.bold: true }
+                                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.label; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 10 }
                                     }
                                 }
                             }
@@ -320,64 +327,64 @@ Item {
                     width: parent.width; columns: 2; spacing: 10
 
                     Rectangle {
-                        width: (parent.width - 10) / 2; height: 64; radius: 12
-                        color: root.wifiOn ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : Theme.surface
-                        border.width: root.wifiOn ? 1 : 0; border.color: Theme.accent
-                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf1eb"; color: root.wifiOn ? Theme.accent : Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Wi-Fi"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true } Text { text: root.wifiOn ? "On" : "Off"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 } } }
+                        width: (parent.width - 10) / 2; height: 64; radius: Theme.isM3 ? 28 : 12
+                        color: root.wifiOn ? Theme.primaryContainer : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
+                        border.width: Theme.isM3 ? 0 : (root.wifiOn ? 1 : 0); border.color: Theme.primary
+                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf1eb"; color: root.wifiOn ? (Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary) : Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Wi-Fi"; color: root.wifiOn && Theme.isM3 ? Theme.onPrimaryContainer : Theme.text; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true } Text { text: root.wifiOn ? "On" : "Off"; color: root.wifiOn && Theme.isM3 ? Theme.onPrimaryContainer : Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11 } } }
                         MouseArea { anchors.fill: parent; onClicked: { root.wifiOn = !root.wifiOn; Quickshell.execDetached(["nmcli", "radio", "wifi", root.wifiOn ? "on" : "off"]) } }
                     }
 
                     Rectangle {
-                        width: (parent.width - 10) / 2; height: 64; radius: 12
-                        color: root.btOn ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : Theme.surface
-                        border.width: root.btOn ? 1 : 0; border.color: Theme.accent
-                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf293"; color: root.btOn ? Theme.accent : Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Bluetooth"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true } Text { text: root.btOn ? "On" : "Off"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 } } }
+                        width: (parent.width - 10) / 2; height: 64; radius: Theme.isM3 ? 28 : 12
+                        color: root.btOn ? Theme.primaryContainer : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
+                        border.width: Theme.isM3 ? 0 : (root.btOn ? 1 : 0); border.color: Theme.primary
+                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf293"; color: root.btOn ? (Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary) : Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Bluetooth"; color: root.btOn && Theme.isM3 ? Theme.onPrimaryContainer : Theme.text; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true } Text { text: root.btOn ? "On" : "Off"; color: root.btOn && Theme.isM3 ? Theme.onPrimaryContainer : Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11 } } }
                         MouseArea { anchors.fill: parent; onClicked: { root.btOn = !root.btOn; Quickshell.execDetached(["bluetoothctl", "power", root.btOn ? "on" : "off"]) } }
                     }
 
                     Rectangle {
-                        width: (parent.width - 10) / 2; height: 64; radius: 12
-                        color: root.gameMode ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : Theme.surface
-                        border.width: root.gameMode ? 1 : 0; border.color: Theme.accent
-                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf11b"; color: root.gameMode ? Theme.accent : Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Game Mode"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true } Text { text: root.gameMode ? "Performance" : "Off"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 } } }
-                        MouseArea { anchors.fill: parent; onClicked: { root.gameMode = !root.gameMode; Quickshell.execDetached(["sh", "-c", root.gameMode ? "hyprctl --batch 'keyword decoration:blur:enabled false; keyword decoration:rounding 0; keyword animations:enabled false'" : "hyprctl --batch 'keyword decoration:blur:enabled " + (Theme.blurEnabled ? "true" : "false") + "; keyword decoration:rounding " + Theme.rounding + "'"]) } }
+                        width: (parent.width - 10) / 2; height: 64; radius: Theme.isM3 ? 28 : 12
+                        color: Theme.gameMode ? Theme.primaryContainer : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
+                        border.width: Theme.isM3 ? 0 : (Theme.gameMode ? 1 : 0); border.color: Theme.primary
+                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf11b"; color: Theme.gameMode ? (Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary) : Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Game Mode"; color: Theme.gameMode && Theme.isM3 ? Theme.onPrimaryContainer : Theme.text; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true } Text { text: Theme.gameMode ? "FX Paused" : "Off"; color: Theme.gameMode && Theme.isM3 ? Theme.onPrimaryContainer : Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11 } } }
+                        MouseArea { anchors.fill: parent; onClicked: Theme.toggleGameMode() }
                     }
 
                     Rectangle {
-                        width: (parent.width - 10) / 2; height: 64; radius: 12
-                        color: root.airplaneMode ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : Theme.surface
-                        border.width: root.airplaneMode ? 1 : 0; border.color: Theme.accent
-                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf072"; color: root.airplaneMode ? Theme.accent : Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Airplane Mode"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true } Text { text: root.airplaneMode ? "On" : "Off"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 } } }
+                        width: (parent.width - 10) / 2; height: 64; radius: Theme.isM3 ? 28 : 12
+                        color: root.airplaneMode ? Theme.primaryContainer : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
+                        border.width: Theme.isM3 ? 0 : (root.airplaneMode ? 1 : 0); border.color: Theme.primary
+                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf072"; color: root.airplaneMode ? (Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary) : Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Airplane Mode"; color: root.airplaneMode && Theme.isM3 ? Theme.onPrimaryContainer : Theme.text; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true } Text { text: root.airplaneMode ? "On" : "Off"; color: root.airplaneMode && Theme.isM3 ? Theme.onPrimaryContainer : Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11 } } }
                         MouseArea { anchors.fill: parent; onClicked: { root.airplaneMode = !root.airplaneMode; if (root.airplaneMode) { root.wifiOn = false; root.btOn = false; Quickshell.execDetached(["sh", "-c", "nmcli radio all off; bluetoothctl power off"]) } else { root.wifiOn = true; Quickshell.execDetached(["nmcli", "radio", "all", "on"]) } } }
                     }
 
                     Rectangle {
-                        width: (parent.width - 10) / 2; height: 64; radius: 12
-                        color: root.keepAwake ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : Theme.surface
-                        border.width: root.keepAwake ? 1 : 0; border.color: Theme.accent
-                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf0f4"; color: root.keepAwake ? Theme.accent : Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Keep Awake"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true } Text { text: root.keepAwake ? "Awake" : "Normal"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 } } }
+                        width: (parent.width - 10) / 2; height: 64; radius: Theme.isM3 ? 28 : 12
+                        color: root.keepAwake ? Theme.primaryContainer : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
+                        border.width: Theme.isM3 ? 0 : (root.keepAwake ? 1 : 0); border.color: Theme.primary
+                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf0f4"; color: root.keepAwake ? (Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary) : Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Keep Awake"; color: root.keepAwake && Theme.isM3 ? Theme.onPrimaryContainer : Theme.text; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true } Text { text: root.keepAwake ? "Awake" : "Normal"; color: root.keepAwake && Theme.isM3 ? Theme.onPrimaryContainer : Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11 } } }
                         MouseArea { anchors.fill: parent; onClicked: { root.keepAwake = !root.keepAwake; if (root.keepAwake) Quickshell.execDetached(["sh", "-c", "systemd-inhibit --what=idle:sleep --who=nocturnal --why='Keep Awake' sleep infinity &"]); else Quickshell.execDetached(["pkill", "-f", "systemd-inhibit.*nocturnal"]) } }
                     }
 
                     Rectangle {
-                        width: (parent.width - 10) / 2; height: 64; radius: 12
-                        color: !root.audioMuted ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : Theme.surface
-                        border.width: !root.audioMuted ? 1 : 0; border.color: Theme.accent
-                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: root.audioMuted ? "\uf026" : "\uf028"; color: !root.audioMuted ? Theme.accent : Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Audio"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true } Text { text: root.audioMuted ? "Muted" : "Active"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 } } }
+                        width: (parent.width - 10) / 2; height: 64; radius: Theme.isM3 ? 28 : 12
+                        color: !root.audioMuted ? Theme.primaryContainer : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
+                        border.width: Theme.isM3 ? 0 : (!root.audioMuted ? 1 : 0); border.color: Theme.primary
+                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: root.audioMuted ? "\uf026" : "\uf028"; color: !root.audioMuted ? (Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary) : Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Audio"; color: !root.audioMuted && Theme.isM3 ? Theme.onPrimaryContainer : Theme.text; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true } Text { text: root.audioMuted ? "Muted" : "Active"; color: !root.audioMuted && Theme.isM3 ? Theme.onPrimaryContainer : Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11 } } }
                         MouseArea { anchors.fill: parent; onClicked: if (root.audioReady) root.sink.audio.muted = !root.sink.audio.muted }
                     }
 
                     Rectangle {
-                        width: (parent.width - 10) / 2; height: 64; radius: 12
-                        color: Theme.blurEnabled ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.22) : Theme.surface
-                        border.width: Theme.blurEnabled ? 1 : 0; border.color: Theme.accent
-                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf0d0"; color: Theme.blurEnabled ? Theme.accent : Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Frosted Blur"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true } Text { text: Theme.blurEnabled ? "On" : "Off"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 } } }
-                        MouseArea { anchors.fill: parent; onClicked: { Theme.blurEnabled = !Theme.blurEnabled; Theme.save(); Quickshell.execDetached(["hyprctl", "keyword", "decoration:blur:enabled", Theme.blurEnabled ? "true" : "false"]) } }
+                        width: (parent.width - 10) / 2; height: 64; radius: Theme.isM3 ? 28 : 12
+                        color: Theme.blurEnabled ? Theme.primaryContainer : (Theme.isM3 ? Theme.surfaceHigh : Theme.surface)
+                        border.width: Theme.isM3 ? 0 : (Theme.blurEnabled ? 1 : 0); border.color: Theme.primary
+                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf0d0"; color: Theme.blurEnabled ? (Theme.isM3 ? Theme.onPrimaryContainer : Theme.primary) : Theme.textMuted; font.family: Theme.monoFont; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Frosted Blur"; color: Theme.blurEnabled && Theme.isM3 ? Theme.onPrimaryContainer : Theme.text; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true } Text { text: Theme.blurEnabled ? "On" : "Off"; color: Theme.blurEnabled && Theme.isM3 ? Theme.onPrimaryContainer : Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11 } } }
+                        MouseArea { anchors.fill: parent; onClicked: { Theme.blurEnabled = !Theme.blurEnabled; Theme.save() } }
                     }
 
                     Rectangle {
-                        width: (parent.width - 10) / 2; height: 64; radius: 12; color: Theme.surface
-                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf013"; color: Theme.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Settings"; color: Theme.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.bold: true } Text { text: "Open"; color: Theme.textMuted; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11 } } }
+                        width: (parent.width - 10) / 2; height: 64; radius: Theme.isM3 ? 28 : 12; color: Theme.isM3 ? Theme.surfaceHigh : Theme.surface
+                        Row { anchors.fill: parent; anchors.leftMargin: 14; spacing: 12; Text { text: "\uf013"; color: Theme.primary; font.family: Theme.monoFont; font.pixelSize: 18; anchors.verticalCenter: parent.verticalCenter } Column { anchors.verticalCenter: parent.verticalCenter; Text { text: "Settings"; color: Theme.text; font.family: Theme.uiFont; font.pixelSize: 13; font.bold: true } Text { text: "Open"; color: Theme.textMuted; font.family: Theme.uiFont; font.pixelSize: 11 } } }
                         MouseArea { anchors.fill: parent; onClicked: { root.open = false; Quickshell.execDetached(["quickshell", "ipc", "-p", Quickshell.env("HOME") + "/nocturnal/quickshell/shell.qml", "call", "settings", "toggle"]) } }
                     }
                 }
@@ -397,9 +404,9 @@ Item {
 
                     delegate: Rectangle {
                         required property string modelData
-                        width: 154; height: 96; radius: 10; color: Theme.surface
-                        border.width: Theme.wallpaper === modelData ? 2 : 1
-                        border.color: Theme.wallpaper === modelData ? Theme.accent : Theme.border
+                        width: 154; height: 96; radius: Theme.isM3 ? 16 : 10; color: Theme.isM3 ? Theme.surfaceMid : Theme.surface
+                        border.width: Theme.wallpaper === modelData ? 2 : Theme.borderWidth
+                        border.color: Theme.wallpaper === modelData ? Theme.primary : Theme.border
                         clip: true
 
                         Image {
