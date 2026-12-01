@@ -6,38 +6,6 @@ import QtQuick
 Scope {
     id: root
     property bool open: false
-    property var pinnedIds: []
-
-    FileView {
-        id: pinnedFile
-        path: Qt.resolvedUrl("pinned.json")
-        preload: true
-        printErrors: false
-        onLoaded: {
-            try {
-                var parsed = JSON.parse(text())
-                if (Array.isArray(parsed)) root.pinnedIds = parsed
-            } catch (e) {
-                root.pinnedIds = []
-            }
-        }
-    }
-
-    function isPinned(appId) {
-        return root.pinnedIds.indexOf(appId) >= 0
-    }
-
-    function togglePin(appId) {
-        var next = root.pinnedIds.slice()
-        var idx = next.indexOf(appId)
-        if (idx >= 0) {
-            next.splice(idx, 1)
-        } else {
-            next.push(appId)
-        }
-        root.pinnedIds = next
-        pinnedFile.setText(JSON.stringify(next))
-    }
 
     IpcHandler {
         target: "launcher"
@@ -57,8 +25,12 @@ Scope {
         focusable: true
         exclusionMode: ExclusionMode.Ignore
 
-        anchors { bottom: true }
-        margins { bottom: 0 }
+        anchors {
+            bottom: true
+            left: Theme.launcherPosition === "left"
+            right: Theme.launcherPosition === "right"
+        }
+        margins { bottom: 0; left: 8; right: 8 }
         implicitWidth: 420
         implicitHeight: 408
         color: "transparent"
@@ -71,6 +43,7 @@ Scope {
         }
 
         readonly property var displayItems: {
+            var _pins = Theme.pinnedIds
             var q = searchInput.text.trim().toLowerCase()
             var all = DesktopEntries.applications.values.slice()
             all.sort((a, b) => a.name.localeCompare(b.name))
@@ -78,13 +51,13 @@ Scope {
             if (q !== "") {
                 return all
                     .filter(app => app.name.toLowerCase().indexOf(q) >= 0)
-                    .map(app => ({ isHeader: false, app: app, pinned: root.isPinned(app.id) }))
+                    .map(app => ({ isHeader: false, app: app, pinned: Theme.isPinned(app.id) }))
             }
 
             var pinned = []
             var unpinned = []
             for (var i = 0; i < all.length; i++) {
-                if (root.isPinned(all[i].id)) {
+                if (Theme.isPinned(all[i].id)) {
                     pinned.push({ isHeader: false, app: all[i], pinned: true })
                 } else {
                     unpinned.push({ isHeader: false, app: all[i], pinned: false })
@@ -103,10 +76,10 @@ Scope {
         Rectangle {
             anchors.fill: parent
             anchors.bottomMargin: 16
-            radius: 18
+            radius: Theme.shapeRadius
             color: Theme.panelBg
             border.width: 1
-            border.color: "#22ffffff"
+            border.color: Theme.border
 
             opacity: root.open ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 180 } }
@@ -122,9 +95,9 @@ Scope {
                     width: parent.width
                     height: 40
                     radius: 12
-                    color: "#1affffff"
+                    color: Theme.surface
                     border.width: 1
-                    border.color: searchInput.activeFocus ? "#c9b8ff" : "#22ffffff"
+                    border.color: searchInput.activeFocus ? Theme.accent : Theme.border
 
                     TextInput {
                         id: searchInput
@@ -150,9 +123,9 @@ Scope {
 
                         Text {
                             anchors.fill: parent
-                            verticalAlignment: Text.AlignVCenter
+                            verticalAlignment: TextInput.AlignVCenter
                             text: "Search apps..."
-                            color: Theme.text
+                            color: Theme.textMuted
                             font: searchInput.font
                             visible: searchInput.text === ""
                         }
@@ -179,7 +152,7 @@ Scope {
                             anchors.left: parent.left
                             anchors.leftMargin: 10
                             text: modelData.title || ""
-                            color: modelData.title === "PINNED" ? "#c9b8ff" : Theme.text
+                            color: modelData.title === "PINNED" ? Theme.accent : Theme.textMuted
                             font.family: "JetBrainsMono Nerd Font"
                             font.pixelSize: 11
                             font.bold: true
@@ -190,7 +163,7 @@ Scope {
                             visible: !modelData.isHeader
                             anchors.fill: parent
                             radius: 10
-                            color: itemMouse.containsMouse || pinMouse.containsMouse ? "#28c9b8ff" : "transparent"
+                            color: itemMouse.containsMouse || pinMouse.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.2) : "transparent"
 
                             MouseArea {
                                 id: itemMouse
@@ -199,7 +172,7 @@ Scope {
                                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                                 onClicked: (mouse) => {
                                     if (mouse.button === Qt.RightButton) {
-                                        root.togglePin(modelData.app.id)
+                                        Theme.togglePin(modelData.app.id)
                                     } else {
                                         modelData.app.execute()
                                         root.open = false
@@ -235,21 +208,21 @@ Scope {
                                     height: 28
                                     radius: 8
                                     anchors.verticalCenter: parent.verticalCenter
-                                    color: pinMouse.containsMouse ? "#33ffffff" : "transparent"
+                                    color: pinMouse.containsMouse ? Theme.surface : "transparent"
 
                                     Text {
                                         anchors.centerIn: parent
                                         text: "\uf08d"
                                         font.family: "JetBrainsMono Nerd Font"
                                         font.pixelSize: 13
-                                        color: modelData.pinned ? "#c9b8ff" : Theme.text
+                                        color: modelData.pinned ? Theme.accent : Theme.textMuted
                                     }
 
                                     MouseArea {
                                         id: pinMouse
                                         anchors.fill: parent
                                         hoverEnabled: true
-                                        onClicked: root.togglePin(modelData.app.id)
+                                        onClicked: Theme.togglePin(modelData.app.id)
                                     }
                                 }
                             }

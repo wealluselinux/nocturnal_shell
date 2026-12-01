@@ -107,6 +107,10 @@ Singleton {
         }
     }
 
+    function reloadPinned() {
+        pinnedFile.reload()
+    }
+
     function syncApps() {
         var m = theme.lightMode ? "light" : "dark"
         Quickshell.execDetached([Quickshell.env("HOME") + "/nocturnal/bin/sync-kitty", theme.accent.toString(), m])

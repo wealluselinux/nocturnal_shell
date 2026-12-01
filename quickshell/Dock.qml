@@ -9,7 +9,10 @@ Scope {
 
     IpcHandler {
         target: "dock"
-        function refresh(): void { root.refreshTick++ }
+        function refresh(): void {
+            Theme.reloadPinned()
+            root.refreshTick++
+        }
     }
 
     Connections {
